@@ -1,7 +1,7 @@
 // Pure rendering helpers for repository showcase cards. They return HTML strings
 // so they can be unit-tested in Node without a DOM. Callers inject via innerHTML.
 
-import { githubIcon, starIcon, languageColor } from "./icons.js";
+import { githubIcon, starIcon, globeIcon, languageColor } from "./icons.js";
 
 /**
  * Escape a string for safe interpolation into HTML.
@@ -67,7 +67,7 @@ export function renderRepoCard(repo) {
   ];
   if (repo.homepage) {
     links.unshift(
-      `<a class="repo-card__link repo-card__link--primary" href="${escapeHtml(repo.homepage)}" rel="noopener noreferrer">Visit site →</a>`,
+      `<a class="repo-card__link repo-card__link--primary" href="${escapeHtml(repo.homepage)}" rel="noopener noreferrer">${globeIcon(16)}<span>Visit site</span></a>`,
     );
   }
 

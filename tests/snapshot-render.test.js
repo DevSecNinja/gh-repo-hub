@@ -16,8 +16,11 @@ const base = {
 };
 
 describe("renderRepoCard (showcase)", () => {
-  it("renders a Visit site link only when a homepage is set", () => {
-    expect(renderRepoCard(base)).toContain('href="https://example.com"');
+  it("renders a Visit site link with a globe icon only when a homepage is set", () => {
+    const withSite = renderRepoCard(base);
+    expect(withSite).toContain('href="https://example.com"');
+    expect(withSite).toMatch(/<svg[^>]*>[\s\S]*<\/svg>\s*<span>Visit site<\/span>/);
+    expect(withSite).not.toContain("Visit site →");
     const withoutSite = renderRepoCard({ ...base, homepage: null });
     expect(withoutSite).not.toContain("Visit site");
     expect(withoutSite).toContain("View on GitHub");
