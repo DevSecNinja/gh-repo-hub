@@ -1,0 +1,11 @@
+{
+  "name": "gh-repo-hub — Project Showcase",
+  "short_name": "repo-hub",
+  "description": "A showcase of active public GitHub projects.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d1117",
+  "theme_color": "#0d1117",
+  "icons": []
+}

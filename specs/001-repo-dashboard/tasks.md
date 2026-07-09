@@ -23,13 +23,13 @@ Renovate view, and private repos are Phase 2 and are NOT in this task list.
 
 **Purpose**: Project initialization and repo conventions.
 
-- [ ] T001 Create `package.json` (type: module) with scripts `dev`, `snapshot`, `test`, `build`; set Node engine to LTS.
-- [ ] T002 [P] Add pinned dev dependencies `vitest` and `wrangler` (latest stable) to `package.json`.
-- [ ] T003 [P] Create `.mise.toml` pinning Node (and wrangler if managed by mise) per the shared template convention.
-- [ ] T004 [P] Add `renovate.json5` extending `github>DevSecNinja/.github`.
-- [ ] T005 [P] Add `.github/workflows/config-sync.yml` caller (from the DevSecNinja/.github workflow template).
-- [ ] T006 Create base directory structure: `assets/css/`, `assets/js/ui/`, `scripts/`, `data/`, `tests/`.
-- [ ] T007 [P] Add `.gitignore` entries so a locally built `data/snapshot.json` is not committed (built in CI).
+- [X] T001 Create `package.json` (type: module) with scripts `dev`, `snapshot`, `test`, `build`; set Node engine to LTS.
+- [X] T002 [P] Add pinned dev dependencies `vitest` and `wrangler` (latest stable) to `package.json`.
+- [X] T003 [P] Create `.mise.toml` pinning Node (and wrangler if managed by mise) per the shared template convention.
+- [X] T004 [P] Add `renovate.json5` extending `github>DevSecNinja/.github`.
+- [X] T005 [P] Add `.github/workflows/config-sync.yml` caller (from the DevSecNinja/.github workflow template).
+- [X] T006 Create base directory structure: `assets/css/`, `assets/js/ui/`, `scripts/`, `data/`, `tests/`.
+- [X] T007 [P] Add `.gitignore` entries so a locally built `data/snapshot.json` is not committed (built in CI).
 
 **Checkpoint**: Repo skeleton and tooling in place.
 
@@ -41,11 +41,11 @@ Renovate view, and private repos are Phase 2 and are NOT in this task list.
 
 **⚠️ CRITICAL**: Complete before US1 implementation.
 
-- [ ] T008 [P] Add the snapshot JSON Schema at `data/snapshot.schema.json` (copy of `specs/001-repo-dashboard/contracts/snapshot.schema.json`) for build-time validation.
-- [ ] T009 [P] Create `assets/js/snapshot.js` exporting a `loadSnapshot()` that fetches `data/snapshot.json` and returns `{ generatedAt, repositories }`, with a documented shape matching data-model.md `PublicRepository`.
-- [ ] T010 [P] Create the PWA shell: `index.html` (root container + script/style links) and `manifest.webmanifest`.
-- [ ] T011 [P] Create `service-worker.js` with a `__BUILD_ID__` cache-busting placeholder (network-first for HTML/data, cache-first for static assets).
-- [ ] T012 [P] Create `assets/css/styles.css` with base layout tokens (cards grid, badges, empty/error states).
+- [X] T008 [P] Add the snapshot JSON Schema at `data/snapshot.schema.json` (copy of `specs/001-repo-dashboard/contracts/snapshot.schema.json`) for build-time validation.
+- [X] T009 [P] Create `assets/js/snapshot.js` exporting a `loadSnapshot()` that fetches `data/snapshot.json` and returns `{ generatedAt, repositories }`, with a documented shape matching data-model.md `PublicRepository`.
+- [X] T010 [P] Create the PWA shell: `index.html` (root container + script/style links) and `manifest.webmanifest`.
+- [X] T011 [P] Create `service-worker.js` with a `__BUILD_ID__` cache-busting placeholder (network-first for HTML/data, cache-first for static assets).
+- [X] T012 [P] Create `assets/css/styles.css` with base layout tokens (cards grid, badges, empty/error states).
 
 **Checkpoint**: App shell loads a (possibly empty) snapshot without error.
 
@@ -64,19 +64,19 @@ authentication and no GitHub API calls from the browser.
 
 ### Tests for User Story 1 (write first; must fail before implementation) ⚠️
 
-- [ ] T013 [P] [US1] `tests/snapshot-build.test.js`: given GitHub API repo fixtures, the builder transform excludes archived + private repos and maps fields (name, description, homepage, topics, defaultBranch, lastCommitAt, lastPushAt, license) per data-model.md.
-- [ ] T014 [P] [US1] `tests/snapshot-build.test.js` (same file, more cases): output validates against `data/snapshot.schema.json`; `generatedAt` is set; `unmanaged` topic preserved.
-- [ ] T015 [P] [US1] `tests/snapshot-render.test.js`: rendering helpers produce a site link only when `homepage` is set, an `unmanaged` badge when the topic is present, and formatted last-commit/last-push + freshness strings.
+- [X] T013 [P] [US1] `tests/snapshot-build.test.js`: given GitHub API repo fixtures, the builder transform excludes archived + private repos and maps fields (name, description, homepage, topics, defaultBranch, lastCommitAt, lastPushAt, license) per data-model.md.
+- [X] T014 [P] [US1] `tests/snapshot-build.test.js` (same file, more cases): output validates against `data/snapshot.schema.json`; `generatedAt` is set; `unmanaged` topic preserved.
+- [X] T015 [P] [US1] `tests/snapshot-render.test.js`: rendering helpers produce a site link only when `homepage` is set, an `unmanaged` badge when the topic is present, and formatted last-commit/last-push + freshness strings.
 
 ### Implementation for User Story 1
 
-- [ ] T016 [US1] Implement `scripts/generate-snapshot.mjs`: a read-only GitHub client (fetch + pagination, optional `GITHUB_TOKEN`) that reads the owner login from config (a `REPO_OWNER` env var defaulting to `DevSecNinja`), lists the owner's **public** repos via `GET /users/{owner}/repos` (so it works with a CI `GITHUB_TOKEN`, not just a user token), filters `archived === false` and `visibility === 'public'`, maps to `PublicRepository`, sets `generatedAt`, and writes `data/snapshot.json`. `license`/`defaultBranch` are included in the snapshot as forward-compat for Phase 2 (not displayed in v1). (Makes T013/T014 pass.)
-- [ ] T017 [US1] Add build-time schema validation in `scripts/generate-snapshot.mjs` against `data/snapshot.schema.json`; exit non-zero on invalid output.
-- [ ] T018 [P] [US1] Implement render helpers in `assets/js/ui/repo-card.js`: build a repo card (name, description, topics, `unmanaged` badge, site link when homepage set, last-commit/last-push). (Makes T015 pass.)
-- [ ] T019 [P] [US1] Implement `assets/js/ui/states.js`: empty state, and missing/malformed-snapshot error state (FR-008).
-- [ ] T020 [US1] Implement `assets/js/ui/showcase.js`: render the repo-card grid + a snapshot-freshness header from `loadSnapshot()` output.
-- [ ] T021 [US1] Implement `assets/js/main.js`: bootstrap — load snapshot, render showcase or empty/error state, register the service worker.
-- [ ] T022 [US1] Wire `index.html` to `assets/js/main.js` and `assets/css/styles.css`; ensure accessible semantics (landmarks, alt/labels).
+- [X] T016 [US1] Implement `scripts/generate-snapshot.mjs`: a read-only GitHub client (fetch + pagination, optional `GITHUB_TOKEN`) that reads the owner login from config (a `REPO_OWNER` env var defaulting to `DevSecNinja`), lists the owner's **public** repos via `GET /users/{owner}/repos` (so it works with a CI `GITHUB_TOKEN`, not just a user token), filters `archived === false` and `visibility === 'public'`, maps to `PublicRepository`, sets `generatedAt`, and writes `data/snapshot.json`. `license`/`defaultBranch` are included in the snapshot as forward-compat for Phase 2 (not displayed in v1). (Makes T013/T014 pass.)
+- [X] T017 [US1] Add build-time schema validation in `scripts/generate-snapshot.mjs` against `data/snapshot.schema.json`; exit non-zero on invalid output.
+- [X] T018 [P] [US1] Implement render helpers in `assets/js/ui/repo-card.js`: build a repo card (name, description, topics, `unmanaged` badge, site link when homepage set, last-commit/last-push). (Makes T015 pass.)
+- [X] T019 [P] [US1] Implement `assets/js/ui/states.js`: empty state, and missing/malformed-snapshot error state (FR-008).
+- [X] T020 [US1] Implement `assets/js/ui/showcase.js`: render the repo-card grid + a snapshot-freshness header from `loadSnapshot()` output.
+- [X] T021 [US1] Implement `assets/js/main.js`: bootstrap — load snapshot, render showcase or empty/error state, register the service worker.
+- [X] T022 [US1] Wire `index.html` to `assets/js/main.js` and `assets/css/styles.css`; ensure accessible semantics (landmarks, alt/labels).
 
 **Checkpoint**: US1 fully functional and independently testable (MVP).
 

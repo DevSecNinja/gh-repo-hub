@@ -34,3 +34,6 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
+
+# Built snapshot (generated in CI)
+data/snapshot.json
