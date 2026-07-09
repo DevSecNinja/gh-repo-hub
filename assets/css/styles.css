@@ -422,6 +422,19 @@ a {
     text-align: center;
   }
 
+  /* Flex items ignore text-align, so center the links explicitly to match the
+     rest of the centered profile header. */
+  .profile__links {
+    justify-content: center;
+  }
+
+  /* Let the sort control span the full width like the search box so the
+     controls and toolbar share a consistent left/right edge. */
+  .controls__field--sort {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
   .repo-grid {
     grid-template-columns: 1fr;
   }
