@@ -11,29 +11,40 @@ const base = {
   description: "A public app",
   homepage: "https://example.com",
   topics: ["pwa"],
+  stars: 42,
+  language: "JavaScript",
 };
 
 describe("renderRepoCard (showcase)", () => {
   it("renders a Visit site link only when a homepage is set", () => {
-    const withSite = renderRepoCard(base);
-    expect(withSite).toContain('href="https://example.com"');
-    expect(withSite).toContain("Visit site");
-
+    expect(renderRepoCard(base)).toContain('href="https://example.com"');
     const withoutSite = renderRepoCard({ ...base, homepage: null });
     expect(withoutSite).not.toContain("Visit site");
     expect(withoutSite).toContain("View on GitHub");
+  });
+
+  it("includes a GitHub icon before the View on GitHub link", () => {
+    const html = renderRepoCard(base);
+    expect(html).toMatch(/<svg[^>]*>[\s\S]*<\/svg>\s*<span>View on GitHub<\/span>/);
+  });
+
+  it("shows the star count", () => {
+    expect(renderRepoCard(base)).toContain(">42<");
+    expect(renderRepoCard(base)).toContain("repo-card__stars");
+  });
+
+  it("shows the primary language with a color dot when present", () => {
+    const html = renderRepoCard(base);
+    expect(html).toContain("JavaScript");
+    expect(html).toContain("lang-dot");
+    const noLang = renderRepoCard({ ...base, language: null });
+    expect(noLang).not.toContain("lang-dot");
   });
 
   it("always links to the GitHub repository", () => {
     expect(renderRepoCard(base)).toContain(
       'href="https://github.com/DevSecNinja/public-app"',
     );
-  });
-
-  it("shows no activity statistics", () => {
-    const html = renderRepoCard(base);
-    expect(html).not.toMatch(/last (commit|push)/i);
-    expect(html).not.toContain("repo-card__meta");
   });
 
   it("shows the unmanaged badge only when the topic is present", () => {

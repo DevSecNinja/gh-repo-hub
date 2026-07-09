@@ -30,6 +30,8 @@ Represents one of the owner's repositories.
 | `lastCommitAt` | ISO datetime \| null | Latest default-branch commit date |
 | `lastPushAt` | ISO datetime | Repo `pushed_at` |
 | `license` | string \| null | SPDX id or null → license check fails |
+| `stars` | integer | Stargazers count (shown on cards) |
+| `language` | string \| null | Primary programming language (shown on cards) |
 | `isUnmanaged` | boolean | Derived: `topics` includes `unmanaged` |
 
 **Validation / rules**:
@@ -121,8 +123,12 @@ The prebuilt artifact powering the signed-out showcase.
 
 | Field | Type | Notes |
 |-------|------|-------|
-| `generatedAt` | ISO datetime | Freshness indicator shown in UI |
+| `generatedAt` | ISO datetime | Freshness indicator (cache-busting/debug) |
+| `profile` | Profile \| null | Owner's public GitHub profile |
 | `repositories` | Repository[] | Public, non-archived only; no compliance data |
+
+**Profile** fields: `login`, `name`, `bio`, `avatarUrl`, `htmlUrl`, `company`,
+`location`, `blog`, `followers`, `publicRepos`.
 
 **Rules**:
 - Contains no private repositories and no `CheckResult`s (FR-032).

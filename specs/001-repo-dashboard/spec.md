@@ -111,14 +111,39 @@ authentication is required or offered.
 - **FR-009**: The application MUST remain fully static in v1 (no backend, no
   serverless function, no runtime authentication).
 
+### Functional Requirements (v1.1 showcase enhancements)
+
+- **FR-010**: Each card MUST display the repository's star count and, when
+  available, its primary programming language (with a language colour dot). Note:
+  star count and language are project attributes, not activity statistics; last
+  commit/push dates remain undisplayed per FR-003.
+- **FR-011**: The "View on GitHub" link MUST include a GitHub icon.
+- **FR-012**: The showcase MUST provide sorting by repository name (default),
+  recent activity (last push), and star count.
+- **FR-013**: The showcase MUST provide a search box that filters repositories by
+  name, description, language, and topics, with a live result count.
+- **FR-014**: The page MUST display the owner's GitHub profile details (avatar,
+  name, bio, links, follower/public-repo counts) from the snapshot.
+- **FR-015**: The application MUST be an installable, offline-capable PWA: a
+  service worker precaches the app shell + snapshot and serves it offline. A
+  build/commit identifier MUST be shown in the footer, linking to the deployed
+  commit on GitHub.
+- **FR-016**: The UI MUST be responsive (mobile-friendly) and meet accessibility
+  standards, verified by an automated accessibility (axe) test.
+
 ### Key Entities
 
 - **Repository (public)**: A public, non-archived repository. Attributes: name,
-  description, homepage, topics (incl. `unmanaged`), default branch, license.
-  (The snapshot may also carry activity timestamps for Phase 2 forward-compat,
-  but the showcase does not display them.)
+  description, homepage, topics (incl. `unmanaged`), default branch, license,
+  star count, primary language. (The snapshot may also carry activity timestamps
+  used for sorting and for Phase 2 forward-compat, but last commit/push dates are
+  not displayed.)
+- **Profile**: The owner's public GitHub profile. Attributes: login, name, bio,
+  avatar URL, profile URL, company, location, blog, follower count, public-repo
+  count.
 - **Public Snapshot**: The prebuilt artifact powering the showcase. Attributes:
-  generated-at timestamp; list of public repositories (no compliance data).
+  generated-at timestamp; owner profile; list of public repositories (no
+  compliance data).
 
 ## Success Criteria *(mandatory)*
 

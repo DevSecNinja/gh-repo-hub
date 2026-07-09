@@ -1,7 +1,7 @@
 // Pure rendering helpers for repository showcase cards. They return HTML strings
 // so they can be unit-tested in Node without a DOM. Callers inject via innerHTML.
-// This is a showcase: it presents projects (name, description, topics, site link)
-// and intentionally shows no activity statistics.
+
+import { githubIcon, starIcon, languageColor } from "./icons.js";
 
 /**
  * Escape a string for safe interpolation into HTML.
@@ -28,6 +28,23 @@ export function renderTopics(topics) {
   return `<ul class="repo-card__topics">${items}</ul>`;
 }
 
+/** @param {object} repo */
+function renderMeta(repo) {
+  const parts = [];
+  if (repo.language) {
+    parts.push(
+      `<span class="repo-card__lang"><span class="lang-dot" style="background:${languageColor(
+        repo.language,
+      )}" aria-hidden="true"></span>${escapeHtml(repo.language)}</span>`,
+    );
+  }
+  const stars = Number(repo.stars) || 0;
+  parts.push(
+    `<span class="repo-card__stars">${starIcon(14)}<span>${stars}</span><span class="visually-hidden"> stars</span></span>`,
+  );
+  return `<div class="repo-card__meta">${parts.join("")}</div>`;
+}
+
 /**
  * Render a single repository showcase card.
  * @param {object} repo A PublicRepository (see data-model.md).
@@ -46,7 +63,7 @@ export function renderRepoCard(repo) {
     : "";
 
   const links = [
-    `<a class="repo-card__link" href="${repoUrl}" rel="noopener noreferrer">View on GitHub</a>`,
+    `<a class="repo-card__link" href="${repoUrl}" rel="noopener noreferrer">${githubIcon(16)}<span>View on GitHub</span></a>`,
   ];
   if (repo.homepage) {
     links.unshift(
@@ -62,6 +79,7 @@ export function renderRepoCard(repo) {
       </div>
       ${description}
       ${renderTopics(repo.topics)}
+      ${renderMeta(repo)}
       <div class="repo-card__links">${links.join("")}</div>
     </article>
   `.trim();

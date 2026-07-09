@@ -1,10 +1,17 @@
 // Empty and error state rendering (pure HTML string builders).
 
-/** @returns {string} */
-export function renderEmptyState() {
+/**
+ * @param {string} [query] When set, shows a "no results for query" message.
+ * @returns {string}
+ */
+export function renderEmptyState(query = "") {
+  const q = (query || "").trim();
+  const message = q
+    ? `No projects match “${escapeText(q)}”.`
+    : "No public projects to show yet.";
   return `
     <div class="state state--empty">
-      <p>No public repositories to show yet.</p>
+      <p>${message}</p>
     </div>
   `.trim();
 }
@@ -13,11 +20,18 @@ export function renderEmptyState() {
  * @param {string} [message]
  * @returns {string}
  */
-export function renderErrorState(message = "Could not load the project snapshot.") {
+export function renderErrorState(message = "Could not load the project data.") {
   return `
     <div class="state state--error" role="alert">
-      <p>${message}</p>
+      <p>${escapeText(message)}</p>
       <p>Please try again later.</p>
     </div>
   `.trim();
+}
+
+function escapeText(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
 }

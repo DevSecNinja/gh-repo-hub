@@ -1,58 +1,115 @@
-// Service worker for the gh-repo-hub showcase (PWA).
-// __BUILD_ID__ is replaced at deploy time to bust caches on each release.
+/* eslint-env serviceworker */
+/**
+ * gh-repo-hub service worker (offline-capable PWA).
+ *
+ * Strategy:
+ *   - Precache the full app shell on install (cache:'reload' to bypass HTTP cache).
+ *   - Network-first for navigations, ES modules, and the snapshot data (fresh
+ *     content ships fast; falls back to cache when offline).
+ *   - Cache-first for everything else (css, icons, fonts, images).
+ *
+ * BUILD_ID is replaced by the deploy workflow on every commit, busting the
+ * cache and triggering an auto-update in the page.
+ */
 const BUILD_ID = "__BUILD_ID__";
 const CACHE_NAME = `repo-hub-${BUILD_ID}`;
 
-const PRECACHE = [
+const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./assets/css/styles.css",
   "./assets/js/main.js",
+  "./assets/js/snapshot.js",
+  "./assets/js/filter-sort.js",
+  "./assets/js/ui/profile.js",
+  "./assets/js/ui/controls.js",
+  "./assets/js/ui/showcase.js",
+  "./assets/js/ui/repo-card.js",
+  "./assets/js/ui/states.js",
+  "./assets/js/ui/icons.js",
+  "./assets/js/ui/footer.js",
+  "./data/snapshot.json",
 ];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE)));
-  self.skipWaiting();
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(CACHE_NAME);
+      await Promise.all(
+        APP_SHELL.map(async (url) => {
+          try {
+            const res = await fetch(new Request(url, { cache: "reload" }));
+            if (res.ok) await cache.put(url, res);
+          } catch {
+            /* best-effort precache */
+          }
+        }),
+      );
+      await self.skipWaiting();
+    })(),
+  );
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches
-      .keys()
-      .then((keys) =>
-        Promise.all(
-          keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)),
-        ),
-      ),
+    (async () => {
+      const keys = await caches.keys();
+      await Promise.all(
+        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)),
+      );
+      await self.clients.claim();
+    })(),
   );
-  self.clients.claim();
 });
 
 self.addEventListener("fetch", (event) => {
-  const { request } = event;
-  if (request.method !== "GET") return;
+  const req = event.request;
+  if (req.method !== "GET") return;
 
-  const url = new URL(request.url);
-  const isHtml = request.mode === "navigate" || request.destination === "document";
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
+  const isHtml =
+    req.mode === "navigate" ||
+    (req.headers.get("accept") ?? "").includes("text/html");
+  const isModule = url.pathname.endsWith(".js");
   const isData = url.pathname.endsWith("/data/snapshot.json");
 
-  if (isHtml || isData) {
-    // Network-first for HTML and snapshot data (freshness matters).
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          return response;
-        })
-        .catch(() => caches.match(request)),
-    );
-    return;
+  if (isHtml || isModule || isData) {
+    event.respondWith(networkFirst(req));
+  } else {
+    event.respondWith(cacheFirst(req));
   }
-
-  // Cache-first for static assets.
-  event.respondWith(
-    caches.match(request).then((cached) => cached || fetch(request)),
-  );
 });
+
+async function networkFirst(req) {
+  const cache = await caches.open(CACHE_NAME);
+  try {
+    const fresh = await fetch(new Request(req, { cache: "no-cache" }));
+    if (fresh.ok) cache.put(req, fresh.clone());
+    return fresh;
+  } catch {
+    const cached = await cache.match(req);
+    if (cached) return cached;
+    const fallback =
+      (await cache.match(new URL("./index.html", self.location.href).href)) ??
+      (await cache.match("./index.html")) ??
+      (await cache.match("./"));
+    if (fallback) return fallback;
+    throw new Error("offline-and-not-cached");
+  }
+}
+
+async function cacheFirst(req) {
+  const cache = await caches.open(CACHE_NAME);
+  const cached = await cache.match(req);
+  if (cached) return cached;
+  try {
+    const fresh = await fetch(new Request(req, { cache: "no-cache" }));
+    if (fresh.ok) cache.put(req, fresh.clone());
+    return fresh;
+  } catch {
+    return new Response("", { status: 503, statusText: "Service Unavailable" });
+  }
+}

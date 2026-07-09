@@ -8,11 +8,15 @@ Built with **GitHub spec-driven development**
 ([Spec Kit](https://github.com/github/spec-kit)) — see
 [`specs/001-repo-dashboard/`](specs/001-repo-dashboard/).
 
-## What it does (v1)
+## What it does
 
 - Lists my **public, non-archived** repositories from a prebuilt snapshot.
-- Shows each project's **description**, **topics**, and a **site link** (from the
-  repository's Homepage field only).
+- Shows my **GitHub profile** (avatar, name, bio, links, follower/repo counts).
+- Each card shows **description**, **topics**, **stars**, primary **language**,
+  a **site link** (repo Homepage field), and a GitHub link.
+- **Search** by name/description/language/topic and **sort** by name (default),
+  recent activity, or stars.
+- Installable, **offline-capable PWA**; the footer shows the deployed commit.
 - Marks repositories carrying the `unmanaged` topic.
 - Fully static (Cloudflare Pages) — **no sign-in, no backend, no per-visitor
   GitHub API calls**.
@@ -36,10 +40,10 @@ the deployable `dist/` and stamps the service-worker `__BUILD_ID__`.
 
 ```bash
 mise install          # toolchain (Node + linters)
-npm install           # dev deps (vitest, ajv)
+npm install           # dev deps (vitest, ajv, jsdom, axe-core)
 npm run snapshot      # build data/snapshot.json (uses GITHUB_TOKEN if set)
 npm run dev           # serve the site at http://localhost:8080
-npm test              # run unit tests (vitest)
+npm test              # run unit + accessibility (axe) tests
 npm run build         # assemble dist/ (snapshot + build-id stamp)
 ```
 

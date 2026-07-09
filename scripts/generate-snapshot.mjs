@@ -46,13 +46,16 @@ async function listPublicRepos(owner) {
 
 async function main() {
   console.log(`Building snapshot for owner "${OWNER}"...`);
-  const raw = await listPublicRepos(OWNER);
+  const [raw, profile] = await Promise.all([
+    listPublicRepos(OWNER),
+    ghGet(`/users/${OWNER}`).catch(() => null),
+  ]);
 
   const active = raw.filter(
     (r) => r && r.archived === false && (r.visibility === "public" || r.private === false),
   );
 
-  const snapshot = buildSnapshot(active, new Date());
+  const snapshot = buildSnapshot(active, profile, new Date());
 
   const schema = JSON.parse(await readFile(SCHEMA, "utf8"));
   const validate = new Ajv({ allErrors: true, strict: false, logger: false }).compile(schema);

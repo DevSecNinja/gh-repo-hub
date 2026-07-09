@@ -36,10 +36,15 @@ async function main() {
     throw new Error("data/snapshot.json is missing — run `npm run snapshot` first.");
   }
 
-  const buildId = (process.env.GITHUB_SHA || Date.now().toString(36)).slice(0, 12);
-  const swPath = `${DIST}/service-worker.js`;
-  const sw = await readFile(swPath, "utf8");
-  await writeFile(swPath, sw.replaceAll("__BUILD_ID__", buildId));
+  const sha = (process.env.APP_COMMIT_SHA || process.env.GITHUB_SHA || "").slice(0, 12);
+  const stamp = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14);
+  const buildId = sha ? `${sha}-${stamp}` : Date.now().toString(36);
+
+  for (const file of ["service-worker.js", "assets/js/main.js"]) {
+    const filePath = `${DIST}/${file}`;
+    const contents = await readFile(filePath, "utf8");
+    await writeFile(filePath, contents.replaceAll("__BUILD_ID__", buildId));
+  }
 
   console.log(`Built ${DIST}/ (build id ${buildId})`);
 }

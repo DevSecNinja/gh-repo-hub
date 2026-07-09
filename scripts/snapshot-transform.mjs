@@ -31,17 +31,41 @@ export function mapRepository(repo) {
     lastCommitAt: repo.lastCommitAt ?? null,
     lastPushAt: repo.pushed_at,
     license: repo.license?.spdx_id ?? repo.license?.key ?? null,
+    stars: typeof repo.stargazers_count === "number" ? repo.stargazers_count : 0,
+    language: repo.language || null,
+  };
+}
+
+/**
+ * Map a GitHub API user object to the showcase profile shape.
+ * @param {object|null} user
+ * @returns {object|null}
+ */
+export function mapProfile(user) {
+  if (!user || typeof user !== "object") return null;
+  return {
+    login: user.login,
+    name: user.name || user.login,
+    bio: user.bio || null,
+    avatarUrl: user.avatar_url || null,
+    htmlUrl: user.html_url || null,
+    company: user.company || null,
+    location: user.location || null,
+    blog: user.blog ? String(user.blog).trim() || null : null,
+    followers: typeof user.followers === "number" ? user.followers : 0,
+    publicRepos: typeof user.public_repos === "number" ? user.public_repos : 0,
   };
 }
 
 /**
  * Build the public snapshot: keep only public, non-archived repos, map them,
- * and sort by most-recently pushed.
+ * and sort by name (the default showcase order).
  * @param {object[]} repos Raw GitHub API repo objects (optionally enriched with lastCommitAt).
+ * @param {object|null} [profile] Raw GitHub API user object for the owner.
  * @param {Date} [now]
- * @returns {{ generatedAt: string, repositories: object[] }}
+ * @returns {{ generatedAt: string, profile: object|null, repositories: object[] }}
  */
-export function buildSnapshot(repos, now = new Date()) {
+export function buildSnapshot(repos, profile = null, now = new Date()) {
   const repositories = repos
     .filter(
       (r) =>
@@ -50,7 +74,11 @@ export function buildSnapshot(repos, now = new Date()) {
         (r.visibility === "public" || r.private === false),
     )
     .map(mapRepository)
-    .sort((a, b) => (b.lastPushAt || "").localeCompare(a.lastPushAt || ""));
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
 
-  return { generatedAt: now.toISOString(), repositories };
+  return {
+    generatedAt: now.toISOString(),
+    profile: mapProfile(profile),
+    repositories,
+  };
 }

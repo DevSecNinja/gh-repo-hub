@@ -2,33 +2,40 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0d1117" />
     <meta
       name="description"
       content="A showcase of DevSecNinja's active public GitHub projects."
     />
     <title>gh-repo-hub — Project Showcase</title>
     <link rel="manifest" href="./manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="repo-hub" />
     <link rel="stylesheet" href="./assets/css/styles.css" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
+
     <header class="site-header">
-      <h1>Project Showcase</h1>
-      <p class="tagline">Active public repositories</p>
+      <div id="profile" class="profile-wrap"></div>
     </header>
 
     <main id="main" class="site-main">
-      <section
-        id="repo-grid"
-        class="repo-grid"
-        aria-label="Projects"
-      ></section>
+      <h2 class="section-title">Projects</h2>
+      <div id="controls" class="controls-wrap"></div>
+      <p id="result-count" class="result-count" role="status" aria-live="polite"></p>
+      <section id="repo-grid" class="repo-grid" aria-label="Projects"></section>
     </main>
 
     <footer class="site-footer">
-      <p>Built with GitHub spec-driven development · gh-repo-hub</p>
+      <div id="build-footer"></div>
     </footer>
+
+    <noscript>
+      <p class="noscript">This showcase requires JavaScript to load projects.</p>
+    </noscript>
 
     <script type="module" src="./assets/js/main.js"></script>
   </body>
