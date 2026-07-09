@@ -28,21 +28,29 @@ export function renderTopics(topics) {
   return `<ul class="repo-card__topics">${items}</ul>`;
 }
 
-/** @param {object} repo */
-function renderMeta(repo) {
-  const parts = [];
-  if (repo.language) {
-    parts.push(
-      `<span class="repo-card__lang"><span class="lang-dot" style="background:${languageColor(
+/**
+ * Build the 2×2 stats grid: [language | stars] over [Visit site | View on GitHub].
+ * Missing optional cells (language / homepage) render as empty placeholders so
+ * the two columns stay aligned across all cards.
+ * @param {object} repo
+ */
+function renderStats(repo) {
+  const langCell = repo.language
+    ? `<span class="stat repo-card__lang"><span class="lang-dot" style="background:${languageColor(
         repo.language,
-      )}" aria-hidden="true"></span>${escapeHtml(repo.language)}</span>`,
-    );
-  }
+      )}" aria-hidden="true"></span>${escapeHtml(repo.language)}</span>`
+    : '<span class="stat stat--empty" aria-hidden="true"></span>';
+
   const stars = Number(repo.stars) || 0;
-  parts.push(
-    `<span class="repo-card__stars">${starIcon(14)}<span>${stars}</span><span class="visually-hidden"> stars</span></span>`,
-  );
-  return `<div class="repo-card__meta">${parts.join("")}</div>`;
+  const starCell = `<span class="stat repo-card__stars">${starIcon(14)}<span>${stars}</span><span class="visually-hidden"> stars</span></span>`;
+
+  const repoUrl = `https://github.com/${escapeHtml(repo.fullName)}`;
+  const siteCell = repo.homepage
+    ? `<a class="stat stat--link stat--primary" href="${escapeHtml(repo.homepage)}" rel="noopener noreferrer">${globeIcon(14)}<span>Visit site</span></a>`
+    : '<span class="stat stat--empty" aria-hidden="true"></span>';
+  const ghCell = `<a class="stat stat--link" href="${repoUrl}" rel="noopener noreferrer">${githubIcon(14)}<span>View on GitHub</span></a>`;
+
+  return `<div class="repo-card__stats">${langCell}${starCell}${siteCell}${ghCell}</div>`;
 }
 
 /**
@@ -56,20 +64,9 @@ export function renderRepoCard(repo) {
     ? '<span class="badge-unmanaged" title="Excluded from management">unmanaged</span>'
     : "";
 
-  const repoUrl = `https://github.com/${escapeHtml(repo.fullName)}`;
-
   const description = repo.description
     ? `<p class="repo-card__desc">${escapeHtml(repo.description)}</p>`
     : "";
-
-  const links = [
-    `<a class="repo-card__link" href="${repoUrl}" rel="noopener noreferrer">${githubIcon(16)}<span>View on GitHub</span></a>`,
-  ];
-  if (repo.homepage) {
-    links.unshift(
-      `<a class="repo-card__link repo-card__link--primary" href="${escapeHtml(repo.homepage)}" rel="noopener noreferrer">${globeIcon(16)}<span>Visit site</span></a>`,
-    );
-  }
 
   return `
     <article class="repo-card">
@@ -79,8 +76,7 @@ export function renderRepoCard(repo) {
       </div>
       ${description}
       ${renderTopics(repo.topics)}
-      ${renderMeta(repo)}
-      <div class="repo-card__links">${links.join("")}</div>
+      ${renderStats(repo)}
     </article>
   `.trim();
 }
