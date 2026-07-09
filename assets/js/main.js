@@ -5,9 +5,27 @@ import { renderControls } from "./ui/controls.js";
 import { renderShowcase } from "./ui/showcase.js";
 import { renderErrorState } from "./ui/states.js";
 import { renderFooter } from "./ui/footer.js";
+import { renderViewToggle } from "./ui/view-toggle.js";
 
 // Replaced at deploy time: `<12-char-sha>-<YYYYMMDDHHmmss>`.
 const BUILD_ID = "__BUILD_ID__";
+const VIEW_KEY = "repo-hub:view";
+
+function loadView() {
+  try {
+    return localStorage.getItem(VIEW_KEY) === "list" ? "list" : "cards";
+  } catch {
+    return "cards";
+  }
+}
+
+function saveView(view) {
+  try {
+    localStorage.setItem(VIEW_KEY, view);
+  } catch {
+    /* storage unavailable (e.g. private mode) — ignore */
+  }
+}
 
 async function main() {
   const profileEl = document.getElementById("profile");
@@ -15,12 +33,29 @@ async function main() {
   const gridEl = document.getElementById("repo-grid");
   const countEl = document.getElementById("result-count");
   const footerEl = document.getElementById("build-footer");
+  const viewToggleEl = document.getElementById("view-toggle");
 
   if (footerEl) footerEl.innerHTML = renderFooter(BUILD_ID);
 
   let allRepos = [];
   let currentSort = "name";
   let currentQuery = "";
+  let currentView = loadView();
+
+  function applyView() {
+    gridEl.classList.toggle("repo-grid--list", currentView === "list");
+    if (viewToggleEl) viewToggleEl.innerHTML = renderViewToggle(currentView);
+  }
+
+  viewToggleEl?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-view]");
+    if (!btn) return;
+    currentView = btn.dataset.view === "list" ? "list" : "cards";
+    saveView(currentView);
+    applyView();
+  });
+
+  applyView();
 
   function update() {
     const repos = filterRepos(sortRepos(allRepos, currentSort), currentQuery);

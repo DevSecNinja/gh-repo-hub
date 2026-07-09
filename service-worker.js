@@ -29,6 +29,7 @@ const APP_SHELL = [
   "./assets/js/ui/states.js",
   "./assets/js/ui/icons.js",
   "./assets/js/ui/footer.js",
+  "./assets/js/ui/view-toggle.js",
   "./data/snapshot.json",
 ];
 

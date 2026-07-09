@@ -177,7 +177,49 @@ a {
 .result-count {
   color: var(--muted);
   font-size: 0.85rem;
-  margin: 0 0 1rem;
+  margin: 0;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.view-toggle__group {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.view-toggle__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 38px;
+  padding: 0.35rem 0.6rem;
+  background: var(--surface);
+  color: var(--muted);
+  border: 0;
+  cursor: pointer;
+}
+
+.view-toggle__btn + .view-toggle__btn {
+  border-left: 1px solid var(--border);
+}
+
+.view-toggle__btn:hover {
+  color: var(--text);
+}
+
+.view-toggle__btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #041018;
 }
 
 /* Grid + cards */
@@ -185,6 +227,24 @@ a {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: var(--gap);
+}
+
+.repo-grid--list {
+  grid-template-columns: 1fr;
+}
+
+.repo-grid--list .repo-card {
+  padding: 0.9rem 1.2rem;
+}
+
+/* In list view, lay the footer stats out inline (the inline grid-area on the
+   cells is ignored once the container is flex rather than grid). */
+.repo-grid--list .repo-card__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 1.5rem;
+  row-gap: 0.4rem;
 }
 
 .repo-card {

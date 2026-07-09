@@ -5,6 +5,7 @@ import { renderProfile } from "../assets/js/ui/profile.js";
 import { renderControls } from "../assets/js/ui/controls.js";
 import { renderShowcase } from "../assets/js/ui/showcase.js";
 import { renderFooter } from "../assets/js/ui/footer.js";
+import { renderViewToggle } from "../assets/js/ui/view-toggle.js";
 
 const profile = {
   login: "DevSecNinja",
@@ -48,12 +49,16 @@ function mount() {
     <main id="main">
       <h2 class="section-title">Projects</h2>
       <div id="controls"></div>
-      <p id="result-count" role="status" aria-live="polite"></p>
+      <div class="toolbar">
+        <p id="result-count" role="status" aria-live="polite"></p>
+        <div id="view-toggle"></div>
+      </div>
       <section id="repo-grid" aria-label="Projects"></section>
     </main>
     <footer class="site-footer"><div id="build-footer"></div></footer>`;
   document.getElementById("profile").innerHTML = renderProfile(profile);
   document.getElementById("controls").innerHTML = renderControls("name");
+  document.getElementById("view-toggle").innerHTML = renderViewToggle("cards");
   document.getElementById("build-footer").innerHTML = renderFooter("abc123def456-20260101000000");
   renderShowcase(
     document.getElementById("repo-grid"),
