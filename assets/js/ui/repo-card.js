@@ -29,34 +29,51 @@ export function renderTopics(topics) {
 }
 
 /**
- * Build the card footer: a metadata row (language + stars) above an actions row
- * (Visit site + View on GitHub). Items are left-packed, so optional items
- * (language / homepage) simply don't take space — no empty cells or gaps. Stars
- * and "View on GitHub" are always present, so neither row is ever empty.
+ * Build the card footer as a 2-column table:
+ *   row 1: language | stars
+ *   row 2: Visit site | View on GitHub
+ * Columns are auto-sized (column 1 = the width of its widest item), so a shorter
+ * left item like "Shell" is padded to line up with a longer one like "Visit
+ * site" — stars and "View on GitHub" then align. When an optional item
+ * (language / homepage) is absent, its always-present partner (stars / View on
+ * GitHub) moves into column 1, so there are never blank cells.
  * @param {object} repo
  */
 function renderStats(repo) {
-  const lang = repo.language
-    ? `<span class="stat repo-card__lang"><span class="lang-dot" style="background:${languageColor(
+  const hasLang = Boolean(repo.language);
+  const hasSite = Boolean(repo.homepage);
+  const cells = [];
+
+  if (hasLang) {
+    cells.push(
+      `<span class="stat repo-card__lang" style="grid-area:1/1"><span class="lang-dot" style="background:${languageColor(
         repo.language,
-      )}" aria-hidden="true"></span>${escapeHtml(repo.language)}</span>`
-    : "";
+      )}" aria-hidden="true"></span>${escapeHtml(repo.language)}</span>`,
+    );
+  }
 
   const stars = Number(repo.stars) || 0;
-  const starStat = `<span class="stat repo-card__stars">${starIcon(14)}<span>${stars}</span><span class="visually-hidden"> stars</span></span>`;
+  cells.push(
+    `<span class="stat repo-card__stars" style="grid-area:1/${hasLang ? 2 : 1}">${starIcon(
+      14,
+    )}<span>${stars}</span><span class="visually-hidden"> stars</span></span>`,
+  );
 
   const repoUrl = `https://github.com/${escapeHtml(repo.fullName)}`;
-  const site = repo.homepage
-    ? `<a class="stat stat--link stat--primary" href="${escapeHtml(repo.homepage)}" rel="noopener noreferrer">${globeIcon(14)}<span>Visit site</span></a>`
-    : "";
-  const gh = `<a class="stat stat--link" href="${repoUrl}" rel="noopener noreferrer">${githubIcon(14)}<span>View on GitHub</span></a>`;
+  if (hasSite) {
+    cells.push(
+      `<a class="stat stat--link stat--primary" style="grid-area:2/1" href="${escapeHtml(
+        repo.homepage,
+      )}" rel="noopener noreferrer">${globeIcon(14)}<span>Visit site</span></a>`,
+    );
+  }
+  cells.push(
+    `<a class="stat stat--link" style="grid-area:2/${hasSite ? 2 : 1}" href="${repoUrl}" rel="noopener noreferrer">${githubIcon(
+      14,
+    )}<span>View on GitHub</span></a>`,
+  );
 
-  return `
-    <div class="repo-card__foot">
-      <div class="repo-card__meta">${lang}${starStat}</div>
-      <div class="repo-card__actions">${site}${gh}</div>
-    </div>
-  `.trim();
+  return `<div class="repo-card__foot">${cells.join("")}</div>`;
 }
 
 /**
