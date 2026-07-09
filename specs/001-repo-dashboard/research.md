@@ -6,6 +6,11 @@
 This document resolves the technical unknowns for the implementation plan. Each
 decision records what was chosen, why, and the alternatives considered.
 
+> **Scope note (v1)**: v1 is a fully static public showcase with no auth and no
+> backend. Decisions marked **[Phase 2]** below (authentication, live API
+> compliance, config parsing) are retained for the future GitHub App phase and
+> are NOT implemented in v1.
+
 ## R1. Front-end stack
 
 - **Decision**: Vanilla HTML/CSS/JavaScript ES modules, no framework, delivered
@@ -30,9 +35,12 @@ decision records what was chosen, why, and the alternatives considered.
 - **Alternatives considered**: GitHub Pages — rejected because it cannot host the
   serverless Worker needed for the OAuth token exchange.
 
-## R3. Authentication (owner sign-in)
+## R3. Authentication (owner sign-in) — [Phase 2]
 
-- **Decision**: A GitHub **OAuth App** using the **Authorization Code flow**. The
+- **v1 decision**: Authenticated features are **deferred to Phase 2 (GitHub
+  App)**. v1 has no sign-in, so the OAuth Authorization Code + Worker approach
+  below is retained only as the Phase 2 starting point. For v1, ignore R3/R4.
+- **[Phase 2] Decision**: A GitHub **App** using the **Authorization Code flow**. The
   browser redirects to GitHub for consent; the returned `code` is exchanged for a
   token by a minimal, stateless **Cloudflare Worker** that holds the client
   secret in its environment. The Worker returns the access token to the SPA,
@@ -48,7 +56,7 @@ decision records what was chosen, why, and the alternatives considered.
   - GitHub App — deferred: heavier setup; revisit if fine-grained read-only
     tokens become a hard requirement (see R4).
 
-## R4. Token scopes & the least-privilege tension
+## R4. Token scopes & the least-privilege tension — [Phase 2]
 
 - **Decision**: Request classic OAuth scopes `repo`, `read:org`, and
   `security_events`. Enforce read-only behaviour in application code (no write
@@ -84,6 +92,10 @@ decision records what was chosen, why, and the alternatives considered.
   (rejected: compliance needs private/authorized data and should be live).
 
 ## R6. GitHub API usage per data need
+
+> v1 uses only the repo-list, homepage, last-commit/push, topics, license, and
+> description fields (all public, read in CI). All compliance/PR endpoints below
+> are **[Phase 2]**.
 
 - **Decision**:
   - **Repo list**: REST `GET /user/repos` (signed in) / `GET /users/{owner}/repos`
@@ -121,7 +133,7 @@ decision records what was chosen, why, and the alternatives considered.
   deferred; REST is simpler to reason about and test first. A GraphQL batching
   pass can be added later if request volume becomes a problem.
 
-## R7. Config parsing (JSON5 / JSONC)
+## R7. Config parsing (JSON5 / JSONC) — [Phase 2]
 
 - **Decision**: Parse `renovate.json5` and `devcontainer.json` (JSONC) with the
   `json5` package (small, widely used, MIT). Used both in the Node snapshot

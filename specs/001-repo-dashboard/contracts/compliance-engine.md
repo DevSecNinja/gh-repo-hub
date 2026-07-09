@@ -1,4 +1,7 @@
-# Contract: Compliance Engine (internal module)
+# Contract: Compliance Engine (internal module) — [Phase 2 — GitHub App]
+
+> **Not part of v1.** Compliance is deferred to Phase 2. This contract is retained
+> for that phase.
 
 **Component**: Pure client-side module that evaluates a repository against the
 compliance check catalogue. No I/O — it receives already-fetched inputs and

@@ -1,4 +1,8 @@
-# Contract: OAuth Token-Exchange Worker
+# Contract: OAuth Token-Exchange Worker — [Phase 2 — GitHub App]
+
+> **Not part of v1.** v1 is fully static with no authentication or backend. This
+> contract is retained as the starting point for the Phase 2 authenticated
+> features and will be re-validated via a new spec/plan cycle before use.
 
 **Component**: Cloudflare Worker (stateless) — the ONLY backend permitted by
 Constitution Principle II, used solely for the GitHub OAuth Authorization Code

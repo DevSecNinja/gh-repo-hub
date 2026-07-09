@@ -8,6 +8,11 @@ is stateless per Constitution Principle II). They describe the shapes the UI and
 compliance engine operate on, derived from GitHub API responses and the prebuilt
 snapshot.
 
+> **Scope note**: For **v1**, only `Repository` (public fields) and
+> `PublicSnapshot` are used. `ComplianceCheck`, `CheckResult`,
+> `ComplianceStatus`, and `RenovatePR` are **[Phase 2 — GitHub App]** and are not
+> implemented in v1.
+
 ## Entity: Repository
 
 Represents one of the owner's repositories.

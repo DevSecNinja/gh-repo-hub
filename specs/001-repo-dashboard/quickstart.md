@@ -7,36 +7,39 @@ This guide describes how to run the dashboard locally and validate the feature
 end-to-end. It references [contracts/](./contracts) and [data-model.md](./data-model.md)
 rather than duplicating detail. Implementation steps live in `tasks.md`.
 
+> **Scope note**: v1 is a fully static public showcase (no sign-in). Scenarios
+> **V2–V4 are [Phase 2 — GitHub App]** and are retained here for the future
+> phase, not validated in v1.
+
 ## Prerequisites
 
 - Toolchain via `mise` (Node LTS, wrangler) — `mise install`.
-- A GitHub OAuth App (client id + secret) for local sign-in.
-- Cloudflare account (for Worker + Pages) — optional for pure front-end testing.
+- No GitHub credentials needed for v1 (public snapshot is built in CI).
 
 ## Local run
 
 ```bash
 mise install
-npm install                 # dev deps: vitest, json5, wrangler
+npm install                 # dev deps: vitest, wrangler
 npm run snapshot            # build data/snapshot.json (public repos)
 npm run dev                 # serve the static site locally
-npm run worker:dev          # run the OAuth Worker locally (wrangler dev)
 npm test                    # run vitest unit tests
 ```
 
-Environment for local sign-in (Worker): `GITHUB_CLIENT_ID`,
-`GITHUB_CLIENT_SECRET`, `ALLOWED_ORIGIN=http://localhost:<port>`.
+The snapshot build uses a read-only GitHub token in CI; locally it can run
+unauthenticated (subject to rate limits) or with a token in `GITHUB_TOKEN`.
 
 ## Validation scenarios
 
-### V1 — Public showcase, signed out (US1 / FR-001..FR-007, FR-032)
+### V1 — Public showcase (v1) (US1 / FR-001..FR-009)
 
-1. Build the snapshot, open the site **without** signing in.
+1. Build the snapshot, open the site.
 2. Expect: only public, non-archived repos; each with description, topics,
    last push/commit; a site link only where `homepage` is set; `unmanaged` repos
-   labelled. No private repos, no compliance details visible.
+   labelled; snapshot freshness shown. No private repos, no sign-in, no
+   compliance details.
 
-### V2 — Sign in reveals private repos + compliance (US2 / FR-003, FR-008..FR-024)
+### V2 — [Phase 2] Sign in reveals private repos + compliance (DFR-001..DFR-004)
 
 1. Click "Sign in with GitHub"; complete OAuth (Worker exchanges the code per
    [contracts/worker-oauth.md](./contracts/worker-oauth.md)).
@@ -46,29 +49,30 @@ Environment for local sign-in (Worker): `GITHUB_CLIENT_ID`,
 3. Auth-gated checks (branch protection, security alerts) show real results;
    if a scope is missing they show `unknown`, not `fail`.
 
-### V3 — Devcontainer warn vs fail (FR-021)
+### V3 — [Phase 2] Devcontainer warn vs fail (DFR-003)
 
 1. Repo with no devcontainer → `devcontainer` check = **fail**.
 2. Repo with a devcontainer using a non-standard/unpinned image → **warn**.
 3. Repo with `ghcr.io/devsecninja/dotfiles-devcontainer@sha256:...` → **pass**.
 
-### V4 — Renovate command center (US3 / FR-025..FR-029)
+### V4 — [Phase 2] Renovate command center (DFR-005)
 
 1. Open the Renovate view.
 2. Expect: all open `renovate[bot]` PRs across repos, each with repo/title/age.
 3. "Needs action" filter shows only non-automerge PRs open > 7 days.
 4. "Auto-merge" filter shows only PRs whose title starts with `[automerge]`.
 
-### V5 — Graceful degradation (FR-030, edge cases)
+### V5 — Graceful degradation (v1: FR-008; app is read-only)
 
-1. Simulate an API failure / empty account → friendly empty/error state, no crash,
-   no raw errors, previously loaded data preserved.
-2. Confirm the app issues **no write** requests at any point (FR-031).
+1. Missing/malformed snapshot or empty account → friendly empty/error state, no
+   crash, no raw errors.
+2. Confirm the v1 app issues no authenticated or write requests at any point.
 
 ## Automated verification
 
-- `npm test` (vitest) must pass, covering: compliance evaluation per check, badge
-  roll-up precedence, Renovate PR classification, snapshot shaping, and config
-  (JSON5/JSONC) parsing — per [contracts/compliance-engine.md](./contracts/compliance-engine.md).
+- `npm test` (vitest) must pass. **v1** covers: snapshot-builder transform logic
+  and rendering/shaping helpers (with GitHub API fixtures). **[Phase 2]** adds
+  compliance evaluation, badge roll-up, Renovate classification, and config
+  parsing per [contracts/compliance-engine.md](./contracts/compliance-engine.md).
 - Snapshot output must validate against
   [contracts/snapshot.schema.json](./contracts/snapshot.schema.json).
