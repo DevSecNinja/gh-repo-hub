@@ -70,7 +70,7 @@ authentication and no GitHub API calls from the browser.
 
 ### Implementation for User Story 1
 
-- [ ] T016 [US1] Implement `scripts/generate-snapshot.mjs`: a read-only GitHub client (fetch + pagination, optional `GITHUB_TOKEN`) that lists the owner's public repos, filters `archived === false` and `visibility === 'public'`, maps to `PublicRepository`, sets `generatedAt`, and writes `data/snapshot.json`. (Makes T013/T014 pass.)
+- [ ] T016 [US1] Implement `scripts/generate-snapshot.mjs`: a read-only GitHub client (fetch + pagination, optional `GITHUB_TOKEN`) that reads the owner login from config (a `REPO_OWNER` env var defaulting to `DevSecNinja`), lists the owner's **public** repos via `GET /users/{owner}/repos` (so it works with a CI `GITHUB_TOKEN`, not just a user token), filters `archived === false` and `visibility === 'public'`, maps to `PublicRepository`, sets `generatedAt`, and writes `data/snapshot.json`. `license`/`defaultBranch` are included in the snapshot as forward-compat for Phase 2 (not displayed in v1). (Makes T013/T014 pass.)
 - [ ] T017 [US1] Add build-time schema validation in `scripts/generate-snapshot.mjs` against `data/snapshot.schema.json`; exit non-zero on invalid output.
 - [ ] T018 [P] [US1] Implement render helpers in `assets/js/ui/repo-card.js`: build a repo card (name, description, topics, `unmanaged` badge, site link when homepage set, last-commit/last-push). (Makes T015 pass.)
 - [ ] T019 [P] [US1] Implement `assets/js/ui/states.js`: empty state, and missing/malformed-snapshot error state (FR-008).
@@ -86,7 +86,7 @@ authentication and no GitHub API calls from the browser.
 
 **Purpose**: CI/CD, deployment, docs, and validation.
 
-- [ ] T023 Create `.github/workflows/ci-cd.yml`: on push/PR run lint + `npm test`, build the snapshot (`npm run snapshot`), stamp `__BUILD_ID__` in `service-worker.js`, and deploy to Cloudflare Pages via the shared `DevSecNinja/.github` `pages.yml` (`github-pages: false`, `cloudflare-production: true`); include a scheduled trigger to refresh the snapshot. Wire release-please via `vars.RELEASE_PLEASE_APP_ID` + `secrets.RELEASE_PLEASE_APP_PRIVATE_KEY`.
+- [ ] T023 Create `.github/workflows/ci-cd.yml`: on push/PR run **lint via the shared `DevSecNinja/.github` `lint`/`lint-caller` reusable workflow** and `npm test`, build the snapshot (`npm run snapshot`), stamp `__BUILD_ID__` in `service-worker.js`, and deploy to Cloudflare Pages via the shared `pages.yml` (`github-pages: false`, `cloudflare-production: true`); include a scheduled trigger to refresh the snapshot. Wire release-please via `vars.RELEASE_PLEASE_APP_ID` + `secrets.RELEASE_PLEASE_APP_PRIVATE_KEY`.
 - [ ] T024 [P] Add repo secrets/vars documentation to `README.md` (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`) and update README to describe v1 (public showcase) usage and local run.
 - [ ] T025 [P] Add a build-id stamping step/script so the deployed `service-worker.js` gets a unique `__BUILD_ID__`.
 - [ ] T026 Run `npm test` and the quickstart V1 + V5 scenarios locally; fix any gaps.
