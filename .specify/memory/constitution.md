@@ -1,29 +1,24 @@
 <!--
 Sync Impact Report
 ==================
-Version change: (template) → 1.0.0
-Rationale: Initial ratification of the gh-repo-hub constitution (MAJOR: first
-adoption establishing all governing principles).
+Version change: 1.0.0 → 1.1.0
+Rationale: Amend deployment/hosting guidance to Cloudflare Pages and permit a
+minimal Cloudflare Worker solely for the OAuth token exchange (MINOR: materially
+changed guidance within an existing principle; no principle removed/redefined).
 
-Modified principles: none (initial adoption)
-Added principles:
-  - I. Spec-Driven Development (NON-NEGOTIABLE)
-  - II. Static-First & Serverless
-  - III. Minimal, Trusted Dependencies
-  - IV. Least-Privilege, Privacy-Aware Access
-  - V. Quality Gates & Conventional Workflow
-Added sections:
-  - Technology & Deployment Constraints
-  - Development Workflow
-  - Governance
+Modified principles:
+  - II. Static-First & Serverless (hosting changed GitHub Pages → Cloudflare
+    Pages; bounded exception added for an OAuth-token-exchange Worker)
+Added principles: none
+Modified sections:
+  - Technology & Deployment Constraints (Hosting bullet updated; auth note added)
+Added sections: none
 
 Templates requiring updates:
   - .specify/templates/plan-template.md ✅ compatible (generic "Constitution
     Check" gate, no hard-coded principles)
-  - .specify/templates/spec-template.md ✅ compatible (no constitution-specific
-    mandatory sections affected)
-  - .specify/templates/tasks-template.md ✅ compatible (task categories align
-    with testing/quality principles)
+  - .specify/templates/spec-template.md ✅ compatible
+  - .specify/templates/tasks-template.md ✅ compatible
 
 Follow-up TODOs: none
 -->
@@ -48,16 +43,20 @@ change is traceable, reviewable, and intentional.
 ### II. Static-First & Serverless
 
 The dashboard MUST ship as a static, client-side Progressive Web App: vanilla
-HTML/CSS/JavaScript ES modules with a service worker, deployable to GitHub
+HTML/CSS/JavaScript ES modules with a service worker, deployable to Cloudflare
 Pages via the reusable `DevSecNinja/.github` `pages.yml` workflow. No
-self-hosted databases, backends, or external services may be introduced. All
-data is fetched at runtime from the GitHub API (client-side) or committed as
-static files (YAML/JSON). A home-lab fallback is permitted ONLY if a hard
-requirement cannot be met statically, and MUST be justified in the plan's
-Complexity Tracking.
+self-hosted databases, backends, or external services may be introduced. A
+minimal serverless edge function (a Cloudflare Worker) is permitted SOLELY for
+the GitHub OAuth token exchange required to sign in; it MUST hold no persistent
+state and expose no other functionality. All other data is fetched at runtime
+from the GitHub API (client-side) or committed as static files (YAML/JSON),
+including a prebuilt snapshot for the signed-out public view. A home-lab
+fallback is permitted ONLY if a hard requirement cannot be met this way, and
+MUST be justified in the plan's Complexity Tracking.
 
 Rationale: Keeps hosting free, portable, and maintenance-light, matching the
-owner's preference to avoid hosting databases or external resources.
+owner's preference to avoid hosting databases or external resources, while the
+single bounded Worker enables real OAuth sign-in without a full backend.
 
 ### III. Minimal, Trusted Dependencies
 
@@ -108,10 +107,13 @@ project healthy and aligned with the owner's established repo conventions.
 - **Stack:** Vanilla HTML/CSS/JS ES modules; no frontend framework. Service
   worker uses a `__BUILD_ID__` placeholder stamped at deploy time for cache
   busting.
-- **Hosting:** GitHub Pages via the reusable `DevSecNinja/.github` `pages.yml`
-  workflow.
-- **Data sources:** GitHub REST/GraphQL API client-side; static config in
-  YAML/JSON when appropriate.
+- **Hosting:** Cloudflare Pages via the reusable `DevSecNinja/.github`
+  `pages.yml` workflow.
+- **Auth:** GitHub OAuth sign-in; the token exchange is handled by a minimal,
+  stateless Cloudflare Worker. No other backend is permitted.
+- **Data sources:** GitHub REST/GraphQL API client-side when signed in; a
+  prebuilt snapshot (regenerated on deploy and on schedule) powers the
+  signed-out public view; static config in YAML/JSON when appropriate.
 - **Dependency management:** Renovate via repo `renovate.json5` extending
   `github>DevSecNinja/.github` (rangeStrategy `pin`).
 - **Shared config:** CODEOWNERS and shared lint configs are pull-synced from
@@ -145,4 +147,4 @@ MUST be justified in the plan's Complexity Tracking section or the amendment
 rejected. Dependent Spec Kit templates MUST be kept in sync when principles
 change.
 
-**Version**: 1.0.0 | **Ratified**: 2026-07-09 | **Last Amended**: 2026-07-09
+**Version**: 1.1.0 | **Ratified**: 2026-07-09 | **Last Amended**: 2026-07-09
