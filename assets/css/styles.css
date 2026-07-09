@@ -68,7 +68,14 @@ a {
 
 /* Header / profile */
 .site-header {
-  padding: clamp(1.25rem, 4vw, 2.5rem) clamp(1rem, 4vw, 3rem);
+  /* viewport-fit=cover + black-translucent status bar let the header render
+     under the notch / Dynamic Island, so add the iOS safe-area insets on top
+     of the base padding to keep the profile clear of it. */
+  padding:
+    calc(clamp(1.25rem, 4vw, 2.5rem) + env(safe-area-inset-top))
+    calc(clamp(1rem, 4vw, 3rem) + env(safe-area-inset-right))
+    clamp(1.25rem, 4vw, 2.5rem)
+    calc(clamp(1rem, 4vw, 3rem) + env(safe-area-inset-left));
   border-bottom: 1px solid var(--border);
   background: linear-gradient(180deg, #12182100, #0d1117);
 }
