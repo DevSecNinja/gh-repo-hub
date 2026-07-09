@@ -173,10 +173,10 @@ a {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 1rem 1.1rem;
+  padding: 1.15rem 1.25rem;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.7rem;
 }
 
 .repo-card__header {
@@ -227,29 +227,31 @@ a {
   white-space: nowrap;
 }
 
-.repo-card__stats {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.45rem 1rem;
+.repo-card__foot {
   margin-top: auto;
-  padding-top: 0.65rem;
+  padding-top: 0.95rem;
   border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
   font-size: 0.8rem;
+}
+
+.repo-card__meta,
+.repo-card__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
 }
 
 .stat {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  min-height: 1.25rem;
   min-width: 0;
   color: var(--muted);
   white-space: nowrap;
-}
-
-.stat > span:not(.lang-dot):not(.visually-hidden) {
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .stat--link {

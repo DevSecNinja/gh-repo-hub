@@ -29,28 +29,34 @@ export function renderTopics(topics) {
 }
 
 /**
- * Build the 2×2 stats grid: [language | stars] over [Visit site | View on GitHub].
- * Missing optional cells (language / homepage) render as empty placeholders so
- * the two columns stay aligned across all cards.
+ * Build the card footer: a metadata row (language + stars) above an actions row
+ * (Visit site + View on GitHub). Items are left-packed, so optional items
+ * (language / homepage) simply don't take space — no empty cells or gaps. Stars
+ * and "View on GitHub" are always present, so neither row is ever empty.
  * @param {object} repo
  */
 function renderStats(repo) {
-  const langCell = repo.language
+  const lang = repo.language
     ? `<span class="stat repo-card__lang"><span class="lang-dot" style="background:${languageColor(
         repo.language,
       )}" aria-hidden="true"></span>${escapeHtml(repo.language)}</span>`
-    : '<span class="stat stat--empty" aria-hidden="true"></span>';
+    : "";
 
   const stars = Number(repo.stars) || 0;
-  const starCell = `<span class="stat repo-card__stars">${starIcon(14)}<span>${stars}</span><span class="visually-hidden"> stars</span></span>`;
+  const starStat = `<span class="stat repo-card__stars">${starIcon(14)}<span>${stars}</span><span class="visually-hidden"> stars</span></span>`;
 
   const repoUrl = `https://github.com/${escapeHtml(repo.fullName)}`;
-  const siteCell = repo.homepage
+  const site = repo.homepage
     ? `<a class="stat stat--link stat--primary" href="${escapeHtml(repo.homepage)}" rel="noopener noreferrer">${globeIcon(14)}<span>Visit site</span></a>`
-    : '<span class="stat stat--empty" aria-hidden="true"></span>';
-  const ghCell = `<a class="stat stat--link" href="${repoUrl}" rel="noopener noreferrer">${githubIcon(14)}<span>View on GitHub</span></a>`;
+    : "";
+  const gh = `<a class="stat stat--link" href="${repoUrl}" rel="noopener noreferrer">${githubIcon(14)}<span>View on GitHub</span></a>`;
 
-  return `<div class="repo-card__stats">${langCell}${starCell}${siteCell}${ghCell}</div>`;
+  return `
+    <div class="repo-card__foot">
+      <div class="repo-card__meta">${lang}${starStat}</div>
+      <div class="repo-card__actions">${site}${gh}</div>
+    </div>
+  `.trim();
 }
 
 /**
