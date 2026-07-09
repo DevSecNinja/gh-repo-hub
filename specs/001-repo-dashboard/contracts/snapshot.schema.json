@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://gh-repo-hub/contracts/snapshot.schema.json",
+  "title": "PublicSnapshot",
+  "description": "Prebuilt artifact powering the signed-out public showcase. Contains ONLY public, non-archived repositories and NO compliance data.",
+  "type": "object",
+  "required": ["generatedAt", "repositories"],
+  "additionalProperties": false,
+  "properties": {
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the snapshot was generated (freshness indicator)."
+    },
+    "repositories": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/PublicRepository" }
+    }
+  },
+  "definitions": {
+    "PublicRepository": {
+      "type": "object",
+      "required": ["name", "fullName", "topics", "lastPushAt"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "fullName": { "type": "string" },
+        "description": { "type": ["string", "null"] },
+        "homepage": {
+          "type": ["string", "null"],
+          "description": "Hosted-site link source (repo Homepage field only)."
+        },
+        "topics": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "May include 'unmanaged'."
+        },
+        "defaultBranch": { "type": "string" },
+        "lastCommitAt": { "type": ["string", "null"], "format": "date-time" },
+        "lastPushAt": { "type": "string", "format": "date-time" },
+        "license": { "type": ["string", "null"] }
+      }
+    }
+  }
+}
