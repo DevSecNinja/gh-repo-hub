@@ -92,6 +92,7 @@ describe("buildSnapshot", () => {
     expect(snapshot.generatedAt).toBe("2026-07-09T12:00:00.000Z");
     expect(snapshot.profile.login).toBe("DevSecNinja");
     expect(snapshot.profile.publicRepos).toBe(47);
+    expect(snapshot.profile.archivedCount).toBe(1);
   });
 
   it("maps stars, language, fork flag, and the unmanaged topic", () => {

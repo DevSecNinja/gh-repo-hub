@@ -128,7 +128,8 @@ The prebuilt artifact powering the signed-out showcase.
 | `repositories` | Repository[] | Public, non-archived only; no compliance data |
 
 **Profile** fields: `login`, `name`, `bio`, `avatarUrl`, `htmlUrl`, `company`,
-`location`, `blog`, `followers`, `publicRepos`.
+`location`, `blog`, `followers`, `publicRepos`, `archivedCount` (count of the
+owner's public archived repos).
 
 **Rules**:
 - Contains no private repositories and no `CheckResult`s (FR-032).

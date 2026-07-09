@@ -36,7 +36,8 @@
         "location": { "type": ["string", "null"] },
         "blog": { "type": ["string", "null"] },
         "followers": { "type": "integer" },
-        "publicRepos": { "type": "integer" }
+        "publicRepos": { "type": "integer" },
+        "archivedCount": { "type": "integer", "description": "Number of the owner's public archived repos." }
       }
     },
     "PublicRepository": {

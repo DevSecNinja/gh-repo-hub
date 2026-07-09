@@ -20,7 +20,12 @@ export function renderProfile(profile) {
   if (profile.company) facts.push(`🏢 ${escapeHtml(profile.company)}`);
   if (profile.location) facts.push(`📍 ${escapeHtml(profile.location)}`);
   facts.push(`👥 ${Number(profile.followers) || 0} followers`);
-  facts.push(`📦 ${Number(profile.publicRepos) || 0} public repos`);
+  const archived = Number(profile.archivedCount) || 0;
+  const reposFact =
+    archived > 0
+      ? `📦 ${Number(profile.publicRepos) || 0} public repos (${archived} archived)`
+      : `📦 ${Number(profile.publicRepos) || 0} public repos`;
+  facts.push(reposFact);
 
   const links = [];
   if (profile.htmlUrl) {

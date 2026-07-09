@@ -51,6 +51,12 @@ describe("renderRepoCard (showcase)", () => {
     expect(forked).toContain("(fork)");
   });
 
+  it("makes the title link to the GitHub repository", () => {
+    expect(renderRepoCard(base)).toMatch(
+      /<h3 class="repo-card__name"><a href="https:\/\/github.com\/DevSecNinja\/public-app"/,
+    );
+  });
+
   it("always links to the GitHub repository", () => {
     expect(renderRepoCard(base)).toContain(
       'href="https://github.com/DevSecNinja/public-app"',

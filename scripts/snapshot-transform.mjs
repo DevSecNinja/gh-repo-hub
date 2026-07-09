@@ -66,19 +66,18 @@ export function mapProfile(user) {
  * @returns {{ generatedAt: string, profile: object|null, repositories: object[] }}
  */
 export function buildSnapshot(repos, profile = null, now = new Date()) {
-  const repositories = repos
-    .filter(
-      (r) =>
-        r &&
-        r.archived === false &&
-        (r.visibility === "public" || r.private === false),
-    )
+  const all = repos || [];
+  const isPublic = (r) => r && (r.visibility === "public" || r.private === false);
+
+  const repositories = all
+    .filter((r) => isPublic(r) && r.archived === false)
     .map(mapRepository)
     .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
 
-  return {
-    generatedAt: now.toISOString(),
-    profile: mapProfile(profile),
-    repositories,
-  };
+  const archivedCount = all.filter((r) => isPublic(r) && r.archived === true).length;
+
+  const mappedProfile = mapProfile(profile);
+  if (mappedProfile) mappedProfile.archivedCount = archivedCount;
+
+  return { generatedAt: now.toISOString(), profile: mappedProfile, repositories };
 }

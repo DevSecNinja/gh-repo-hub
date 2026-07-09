@@ -51,11 +51,7 @@ async function main() {
     ghGet(`/users/${OWNER}`).catch(() => null),
   ]);
 
-  const active = raw.filter(
-    (r) => r && r.archived === false && (r.visibility === "public" || r.private === false),
-  );
-
-  const snapshot = buildSnapshot(active, profile, new Date());
+  const snapshot = buildSnapshot(raw, profile, new Date());
 
   const schema = JSON.parse(await readFile(SCHEMA, "utf8"));
   const validate = new Ajv({ allErrors: true, strict: false, logger: false }).compile(schema);

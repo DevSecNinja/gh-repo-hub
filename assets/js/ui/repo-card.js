@@ -95,10 +95,14 @@ export function renderRepoCard(repo) {
     ? `<span class="fork-badge" title="Forked repository">${forkIcon(14)}<span class="visually-hidden"> (fork)</span></span>`
     : "";
 
+  const repoUrl = `https://github.com/${escapeHtml(repo.fullName)}`;
+
   return `
     <article class="repo-card">
       <div class="repo-card__header">
-        <h3 class="repo-card__name">${escapeHtml(repo.name)}${fork}</h3>
+        <h3 class="repo-card__name"><a href="${repoUrl}" rel="noopener noreferrer">${escapeHtml(
+          repo.name,
+        )}</a>${fork}</h3>
         ${badge}
       </div>
       ${description}

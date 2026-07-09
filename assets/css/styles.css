@@ -197,6 +197,15 @@ a {
   word-break: break-word;
 }
 
+.repo-card__name a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.repo-card__name a:hover {
+  text-decoration: underline;
+}
+
 .fork-badge {
   display: inline-flex;
   align-items: center;
