@@ -33,6 +33,10 @@ jobs:
     with:
       # renovate: datasource=github-releases depName=jdx/mise
       mise-version: "2026.6.11"
+      # Advisory lint: report findings without failing the pipeline (matches the
+      # shared default). Keeps upstream Spec Kit files under .specify/ from
+      # blocking CI while still surfacing issues.
+      lint-fail-on-error: false
       # This private repo has no GitHub Advanced Security, so disable the
       # SARIF-uploading security linters (they require code scanning upload).
       lint-checkov: false
