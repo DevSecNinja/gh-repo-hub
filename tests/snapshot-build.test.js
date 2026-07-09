@@ -26,6 +26,7 @@ const fixtures = [
     license: { spdx_id: "MIT", key: "mit" },
     stargazers_count: 42,
     language: "JavaScript",
+    fork: true,
   },
   {
     name: "older-public",
@@ -93,18 +94,20 @@ describe("buildSnapshot", () => {
     expect(snapshot.profile.publicRepos).toBe(47);
   });
 
-  it("maps stars, language, and the unmanaged topic", () => {
+  it("maps stars, language, fork flag, and the unmanaged topic", () => {
     const repo = snapshot.repositories.find((r) => r.name === "public-app");
     expect(repo.stars).toBe(42);
     expect(repo.language).toBe("JavaScript");
     expect(repo.license).toBe("MIT");
+    expect(repo.isFork).toBe(true);
     expect(isUnmanaged(repo.topics)).toBe(true);
   });
 
-  it("defaults stars to 0 and language to null when absent", () => {
+  it("defaults stars to 0, language to null, and isFork to false when absent", () => {
     const older = snapshot.repositories.find((r) => r.name === "older-public");
     expect(older.stars).toBe(0);
     expect(older.language).toBeNull();
+    expect(older.isFork).toBe(false);
     expect(older.homepage).toBeNull();
   });
 

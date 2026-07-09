@@ -31,6 +31,7 @@ Represents one of the owner's repositories.
 | `license` | string \| null | SPDX id or null → license check fails |
 | `stars` | integer | Stargazers count (shown on cards) |
 | `language` | string \| null | Primary programming language (shown on cards) |
+| `isFork` | boolean | Whether the repo is a fork (shown as a title badge) |
 | `isUnmanaged` | boolean | Derived: `topics` includes `unmanaged` |
 
 **Validation / rules**:

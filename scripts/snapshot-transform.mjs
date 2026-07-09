@@ -32,6 +32,7 @@ export function mapRepository(repo) {
     license: repo.license?.spdx_id ?? repo.license?.key ?? null,
     stars: typeof repo.stargazers_count === "number" ? repo.stargazers_count : 0,
     language: repo.language || null,
+    isFork: repo.fork === true,
   };
 }
 

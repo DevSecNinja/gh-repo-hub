@@ -144,6 +144,11 @@ a {
   flex: 1 1 260px;
 }
 
+.controls__field--sort {
+  flex: 0 0 auto;
+  min-width: 190px;
+}
+
 .controls__input,
 .controls__select {
   background: var(--surface);
@@ -190,6 +195,14 @@ a {
   margin: 0;
   font-size: 1.05rem;
   word-break: break-word;
+}
+
+.fork-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 0.4rem;
+  color: var(--muted);
+  vertical-align: middle;
 }
 
 .repo-card__desc {

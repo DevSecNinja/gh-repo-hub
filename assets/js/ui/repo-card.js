@@ -1,7 +1,7 @@
 // Pure rendering helpers for repository showcase cards. They return HTML strings
 // so they can be unit-tested in Node without a DOM. Callers inject via innerHTML.
 
-import { githubIcon, starIcon, globeIcon, languageColor } from "./icons.js";
+import { githubIcon, starIcon, globeIcon, forkIcon, languageColor } from "./icons.js";
 
 /**
  * Escape a string for safe interpolation into HTML.
@@ -91,10 +91,14 @@ export function renderRepoCard(repo) {
     ? `<p class="repo-card__desc">${escapeHtml(repo.description)}</p>`
     : "";
 
+  const fork = repo.isFork
+    ? `<span class="fork-badge" title="Forked repository">${forkIcon(14)}<span class="visually-hidden"> (fork)</span></span>`
+    : "";
+
   return `
     <article class="repo-card">
       <div class="repo-card__header">
-        <h3 class="repo-card__name">${escapeHtml(repo.name)}</h3>
+        <h3 class="repo-card__name">${escapeHtml(repo.name)}${fork}</h3>
         ${badge}
       </div>
       ${description}

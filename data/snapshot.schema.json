@@ -63,7 +63,8 @@
         "language": {
           "type": ["string", "null"],
           "description": "Primary programming language."
-        }
+        },
+        "isFork": { "type": "boolean", "description": "Whether the repo is a fork." }
       }
     }
   }

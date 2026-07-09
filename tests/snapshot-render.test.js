@@ -44,6 +44,13 @@ describe("renderRepoCard (showcase)", () => {
     expect(noLang).not.toContain("lang-dot");
   });
 
+  it("shows a fork badge only for forked repositories", () => {
+    expect(renderRepoCard(base)).not.toContain("fork-badge");
+    const forked = renderRepoCard({ ...base, isFork: true });
+    expect(forked).toContain("fork-badge");
+    expect(forked).toContain("(fork)");
+  });
+
   it("always links to the GitHub repository", () => {
     expect(renderRepoCard(base)).toContain(
       'href="https://github.com/DevSecNinja/public-app"',

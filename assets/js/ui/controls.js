@@ -19,7 +19,7 @@ export function renderControls(currentSort = "name") {
   return `
     <form class="controls" role="search" aria-label="Filter projects">
       <div class="controls__field controls__field--search">
-        <label class="visually-hidden" for="search-input">Search projects</label>
+        <label for="search-input">Search</label>
         <input
           id="search-input"
           class="controls__input"
@@ -30,7 +30,7 @@ export function renderControls(currentSort = "name") {
           spellcheck="false"
         />
       </div>
-      <div class="controls__field">
+      <div class="controls__field controls__field--sort">
         <label for="sort-select">Sort by</label>
         <select id="sort-select" class="controls__select" name="sort">
           ${options}
