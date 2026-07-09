@@ -12,6 +12,24 @@ open & pending PRs and configuration compliance, shows last push/commit, doubles
 as a public showcase of my projects when logged out, and reveals private repos
 plus compliance details when logged in."
 
+## Clarifications
+
+### Session 2026-07-09
+
+- Q: How should owner sign-in work, given the Device Flow CORS limitation? → A:
+  Host on Cloudflare Pages and use a lightweight Cloudflare Worker to handle the
+  GitHub OAuth token exchange, so the app stays static with a real "Sign in with
+  GitHub" button (no self-hosted server).
+- Q: How should the dashboard load its data given GitHub API rate limits (esp.
+  for signed-out visitors)? → A: A prebuilt data snapshot (generated in CI at
+  deploy and refreshed on a schedule) powers the signed-out public showcase;
+  live GitHub data is fetched only when the owner is signed in.
+- Q: What counts as config-sync having "run recently"? → A: The config-sync
+  workflow's most recent run must be within the last 14 days.
+- Q: How strict should the CI/CD workflow presence check be? → A: Fail if a lint
+  or test workflow is missing; warn (not fail) if a release-please or `ci-cd.yml`
+  workflow is missing.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Public project showcase (Priority: P1)
@@ -127,6 +145,9 @@ filters partition them correctly.
   Renovate are included in the Renovate view.
 - **Devcontainer present but non-standard image**: Produces a warning, not a
   failure; a completely missing devcontainer produces a failure.
+- **Stale public snapshot**: If the prebuilt snapshot is temporarily out of date,
+  the public showcase still renders from the last good snapshot rather than
+  failing; freshness is not guaranteed to be real-time for signed-out visitors.
 
 ## Requirements *(mandatory)*
 
@@ -164,7 +185,8 @@ filters partition them correctly.
 - **FR-012 (Renovate dashboard)**: MUST check that a Renovate Dependency
   Dashboard issue is present.
 - **FR-013 (Config-sync)**: MUST check that a `config-sync` workflow is present
-  and has run recently.
+  and that its most recent run occurred within the last 14 days (fail if the
+  workflow is missing or its latest run is older than 14 days).
 - **FR-014 (CODEOWNERS)**: MUST check that a CODEOWNERS file is present.
 - **FR-015 (Repo name)**: MUST check that the repository name is lowercase
   kebab-case.
@@ -173,7 +195,8 @@ filters partition them correctly.
 - **FR-018 (License)**: MUST check that a license is set.
 - **FR-019 (Homepage)**: MUST check that a homepage is set.
 - **FR-020 (CI/CD workflows)**: MUST check for the presence of the expected
-  standard workflows (lint, test, release-please, and a combined `ci-cd.yml`).
+  standard workflows. A missing lint or test workflow is a failure; a missing
+  release-please or combined `ci-cd.yml` workflow is a warning (not a failure).
 - **FR-021 (Devcontainer)**: MUST fail when no devcontainer file is present; MUST
   warn (not fail) when a devcontainer file is present but its image is not
   `ghcr.io/devsecninja/dotfiles-devcontainer` pinned with a `@sha256` digest;
@@ -207,6 +230,12 @@ filters partition them correctly.
   failures gracefully, without crashing and without exposing raw errors.
 - **FR-031**: The dashboard MUST NOT perform any write operations against the
   owner's repositories or pull requests (read-only).
+- **FR-032**: The signed-out public showcase MUST be served from a prebuilt data
+  snapshot (regenerated on deploy and on a schedule) rather than live per-visitor
+  data requests; the snapshot MUST expose only public, non-archived repositories
+  and no compliance details.
+- **FR-033**: When signed in, the dashboard MUST fetch live data for private
+  repositories and compliance details rather than relying on the public snapshot.
 
 ### Key Entities *(include if feature involves data)*
 
@@ -260,3 +289,8 @@ filters partition them correctly.
   authenticated owner with sufficient access; degraded/unknown states are
   acceptable when access is insufficient.
 - The dashboard is read-only; taking action on PRs or settings happens on GitHub.
+- The application is hosted on Cloudflare Pages (via the shared
+  `DevSecNinja/.github` `pages.yml` workflow), with a lightweight Cloudflare
+  Worker handling the GitHub OAuth token exchange so the front-end remains static.
+- The signed-out showcase is powered by a prebuilt snapshot refreshed on deploy
+  and on a schedule; a slightly stale snapshot is acceptable for the public view.
