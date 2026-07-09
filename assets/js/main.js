@@ -94,7 +94,8 @@ async function main() {
 
 function registerServiceWorker() {
   if (!("serviceWorker" in navigator)) return;
-  window.addEventListener("load", () => {
+
+  const register = () => {
     navigator.serviceWorker
       .register(`./service-worker.js?v=${BUILD_ID}`, { updateViaCache: "none" })
       .then((reg) => {
@@ -108,7 +109,16 @@ function registerServiceWorker() {
         reg.update?.();
       })
       .catch((error) => console.warn("Service worker registration failed:", error));
-  });
+  };
+
+  // `registerServiceWorker()` runs after awaiting the snapshot, by which point
+  // the window `load` event has usually already fired. Register immediately in
+  // that case; otherwise wait for load so we don't contend with page startup.
+  if (document.readyState === "complete") {
+    register();
+  } else {
+    window.addEventListener("load", register, { once: true });
+  }
 }
 
 main();
