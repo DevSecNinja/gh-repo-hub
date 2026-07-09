@@ -111,6 +111,19 @@ a {
   font-size: 0.9rem;
 }
 
+.profile__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  align-items: center;
+}
+
+.profile__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
 /* Main */
 .site-main {
   padding: clamp(1rem, 4vw, 2.5rem);

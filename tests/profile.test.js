@@ -29,6 +29,12 @@ describe("renderProfile", () => {
     );
   });
 
+  it("puts a GitHub icon before the handle and a globe icon before the blog", () => {
+    const html = renderProfile({ ...base, blog: "https://example.com" });
+    expect(html).toMatch(/class="profile__link"[^>]*>\s*<svg[\s\S]*?<span>@DevSecNinja<\/span>/);
+    expect(html).toMatch(/<svg[\s\S]*?<span>https:\/\/example\.com<\/span>/);
+  });
+
   it("renders the avatar with an accessible alt", () => {
     expect(renderProfile(base)).toContain("alt=\"Jean-Paul's avatar\"");
   });

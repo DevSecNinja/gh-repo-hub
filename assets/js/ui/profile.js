@@ -1,4 +1,5 @@
 import { escapeHtml } from "./repo-card.js";
+import { githubIcon, globeIcon } from "./icons.js";
 
 /**
  * Render the owner's profile header. Returns "" when no profile is available.
@@ -30,13 +31,13 @@ export function renderProfile(profile) {
   const links = [];
   if (profile.htmlUrl) {
     links.push(
-      `<a class="profile__link" href="${escapeHtml(profile.htmlUrl)}" rel="noopener noreferrer">@${escapeHtml(profile.login)}</a>`,
+      `<a class="profile__link" href="${escapeHtml(profile.htmlUrl)}" rel="noopener noreferrer">${githubIcon(15)}<span>@${escapeHtml(profile.login)}</span></a>`,
     );
   }
   if (profile.blog) {
     const href = profile.blog.startsWith("http") ? profile.blog : `https://${profile.blog}`;
     links.push(
-      `<a class="profile__link" href="${escapeHtml(href)}" rel="noopener noreferrer">${escapeHtml(profile.blog)}</a>`,
+      `<a class="profile__link" href="${escapeHtml(href)}" rel="noopener noreferrer">${globeIcon(15)}<span>${escapeHtml(profile.blog)}</span></a>`,
     );
   }
 
@@ -47,7 +48,7 @@ export function renderProfile(profile) {
         <h1 class="profile__name">${escapeHtml(profile.name)}</h1>
         ${bio}
         <p class="profile__facts">${facts.join(" · ")}</p>
-        <p class="profile__links">${links.join(" · ")}</p>
+        <p class="profile__links">${links.join("")}</p>
       </div>
     </div>
   `.trim();
