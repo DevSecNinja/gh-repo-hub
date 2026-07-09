@@ -4,13 +4,11 @@ import { renderErrorState } from "./ui/states.js";
 
 async function main() {
   const gridEl = document.getElementById("repo-grid");
-  const metaEl = document.getElementById("snapshot-meta");
 
   try {
     const snapshot = await loadSnapshot();
-    renderShowcase({ gridEl, metaEl }, snapshot);
+    renderShowcase(gridEl, snapshot);
   } catch (error) {
-    if (metaEl) metaEl.textContent = "";
     gridEl.innerHTML = renderErrorState();
     console.error("Failed to load snapshot:", error);
   }

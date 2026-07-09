@@ -86,11 +86,11 @@ authentication and no GitHub API calls from the browser.
 
 **Purpose**: CI/CD, deployment, docs, and validation.
 
-- [ ] T023 Create `.github/workflows/ci-cd.yml`: on push/PR run **lint via the shared `DevSecNinja/.github` `lint`/`lint-caller` reusable workflow** and `npm test`, build the snapshot (`npm run snapshot`), stamp `__BUILD_ID__` in `service-worker.js`, and deploy to Cloudflare Pages via the shared `pages.yml` (`github-pages: false`, `cloudflare-production: true`); include a scheduled trigger to refresh the snapshot. Wire release-please via `vars.RELEASE_PLEASE_APP_ID` + `secrets.RELEASE_PLEASE_APP_PRIVATE_KEY`.
-- [ ] T024 [P] Add repo secrets/vars documentation to `README.md` (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`) and update README to describe v1 (public showcase) usage and local run.
-- [ ] T025 [P] Add a build-id stamping step/script so the deployed `service-worker.js` gets a unique `__BUILD_ID__`.
-- [ ] T026 Run `npm test` and the quickstart V1 + V5 scenarios locally; fix any gaps.
-- [ ] T027 [P] Accessibility & responsiveness pass on the showcase (keyboard nav, contrast, mobile layout).
+- [X] T023 Create `.github/workflows/ci-cd.yml`: on push/PR run **lint via the shared `DevSecNinja/.github` `lint`/`lint-caller` reusable workflow** and `npm test`, build the snapshot (`npm run snapshot`), stamp `__BUILD_ID__` in `service-worker.js`, and deploy to Cloudflare Pages via the shared `pages.yml` (`github-pages: false`, `cloudflare-production: true`); include a scheduled trigger to refresh the snapshot. Wire release-please via `vars.RELEASE_PLEASE_APP_ID` + `secrets.RELEASE_PLEASE_APP_PRIVATE_KEY`.
+- [X] T024 [P] Add repo secrets/vars documentation to `README.md` (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`) and update README to describe v1 (public showcase) usage and local run.
+- [X] T025 [P] Add a build-id stamping step/script so the deployed `service-worker.js` gets a unique `__BUILD_ID__`.
+- [X] T026 Run `npm test` and the quickstart V1 + V5 scenarios locally; fix any gaps.
+- [X] T027 [P] Accessibility & responsiveness pass on the showcase (keyboard nav, contrast, mobile layout).
 
 ---
 

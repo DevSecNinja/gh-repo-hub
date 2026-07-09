@@ -2,29 +2,13 @@ import { renderRepoCard } from "./repo-card.js";
 import { renderEmptyState } from "./states.js";
 
 /**
- * Render the repository grid and the snapshot freshness header.
- * @param {{ gridEl: Element, metaEl: Element }} refs
- * @param {{ generatedAt: string|null, repositories: object[] }} snapshot
+ * Render the repository showcase grid. This is a showcase — it lists projects
+ * only, with no activity statistics.
+ * @param {Element} gridEl
+ * @param {{ repositories: object[] }} snapshot
  */
-export function renderShowcase(refs, snapshot) {
-  const { gridEl, metaEl } = refs;
+export function renderShowcase(gridEl, snapshot) {
   const repos = snapshot.repositories || [];
-
-  if (metaEl) {
-    metaEl.textContent = snapshot.generatedAt
-      ? `${repos.length} repositories · updated ${formatFreshness(snapshot.generatedAt)}`
-      : `${repos.length} repositories`;
-  }
-
   gridEl.innerHTML =
-    repos.length === 0
-      ? renderEmptyState()
-      : repos.map(renderRepoCard).join("");
-}
-
-/** @param {string} iso */
-function formatFreshness(iso) {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "unknown";
-  return date.toISOString().slice(0, 16).replace("T", " ") + " UTC";
+    repos.length === 0 ? renderEmptyState() : repos.map(renderRepoCard).join("");
 }

@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "node scripts/dev-server.mjs",
     "snapshot": "node scripts/generate-snapshot.mjs",
-    "build": "npm run snapshot",
+    "build": "npm run snapshot && node scripts/build.mjs",
     "test": "vitest run",
     "test:watch": "vitest"
   },

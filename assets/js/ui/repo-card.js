@@ -1,5 +1,7 @@
-// Pure rendering helpers for repository cards. They return HTML strings so they
-// can be unit-tested in Node without a DOM. Callers inject via innerHTML.
+// Pure rendering helpers for repository showcase cards. They return HTML strings
+// so they can be unit-tested in Node without a DOM. Callers inject via innerHTML.
+// This is a showcase: it presents projects (name, description, topics, site link)
+// and intentionally shows no activity statistics.
 
 /**
  * Escape a string for safe interpolation into HTML.
@@ -16,18 +18,6 @@ export function escapeHtml(value) {
     .replaceAll("'", "&#39;");
 }
 
-/**
- * Format an ISO datetime as a short readable date, or a dash when absent.
- * @param {string|null|undefined} iso
- * @returns {string}
- */
-export function formatDate(iso) {
-  if (!iso) return "—";
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "—";
-  return date.toISOString().slice(0, 10);
-}
-
 /** @param {string[]} topics */
 export function renderTopics(topics) {
   const visible = (topics || []).filter((t) => t !== "unmanaged");
@@ -39,7 +29,7 @@ export function renderTopics(topics) {
 }
 
 /**
- * Render a single repository card.
+ * Render a single repository showcase card.
  * @param {object} repo A PublicRepository (see data-model.md).
  * @returns {string} HTML string.
  */
@@ -51,29 +41,28 @@ export function renderRepoCard(repo) {
 
   const repoUrl = `https://github.com/${escapeHtml(repo.fullName)}`;
 
-  const site = repo.homepage
-    ? `<span class="repo-card__site">🔗 <a href="${escapeHtml(repo.homepage)}" rel="noopener noreferrer">Site</a></span>`
-    : "";
-
   const description = repo.description
     ? `<p class="repo-card__desc">${escapeHtml(repo.description)}</p>`
     : "";
 
+  const links = [
+    `<a class="repo-card__link" href="${repoUrl}" rel="noopener noreferrer">View on GitHub</a>`,
+  ];
+  if (repo.homepage) {
+    links.unshift(
+      `<a class="repo-card__link repo-card__link--primary" href="${escapeHtml(repo.homepage)}" rel="noopener noreferrer">Visit site →</a>`,
+    );
+  }
+
   return `
     <article class="repo-card">
       <div class="repo-card__header">
-        <h3 class="repo-card__name">
-          <a href="${repoUrl}" rel="noopener noreferrer">${escapeHtml(repo.name)}</a>
-        </h3>
+        <h3 class="repo-card__name">${escapeHtml(repo.name)}</h3>
         ${badge}
       </div>
       ${description}
       ${renderTopics(repo.topics)}
-      <div class="repo-card__meta">
-        <span title="Last commit">✎ ${formatDate(repo.lastCommitAt)}</span>
-        <span title="Last push">⇡ ${formatDate(repo.lastPushAt)}</span>
-        ${site}
-      </div>
+      <div class="repo-card__links">${links.join("")}</div>
     </article>
   `.trim();
 }

@@ -34,9 +34,9 @@ unauthenticated (subject to rate limits) or with a token in `GITHUB_TOKEN`.
 ### V1 — Public showcase (v1) (US1 / FR-001..FR-009)
 
 1. Build the snapshot, open the site.
-2. Expect: only public, non-archived repos; each with description, topics,
-   last push/commit; a site link only where `homepage` is set; `unmanaged` repos
-   labelled; snapshot freshness shown. No private repos, no sign-in, no
+2. Expect: only public, non-archived repos; each with description, topics, and a
+   site link only where `homepage` is set; `unmanaged` repos labelled. It is a
+   showcase — no per-repo activity statistics, no private repos, no sign-in, no
    compliance details.
 
 ### V2 — [Phase 2] Sign in reveals private repos + compliance (DFR-001..DFR-004)

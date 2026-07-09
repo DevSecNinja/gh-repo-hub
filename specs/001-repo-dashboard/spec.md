@@ -32,6 +32,10 @@ PR command-center are **deferred to Phase 2 (GitHub App)** — captured in the
 - Q: What is in v1 vs deferred? → A: v1 = public showcase of public,
   non-archived repos only. Compliance checks, the Renovate PR view, and private
   repositories are all deferred to Phase 2. No compliance is computed in v1.
+- Q: Should the public site show repository stats (last commit/push, etc.)? → A:
+  No. It is a showcase — it presents projects (name, description, topics, site
+  link) and intentionally shows no per-repository activity statistics. (This also
+  lets the snapshot build run unauthenticated in CI via the shared pages.yml.)
 - Q: What counts as config-sync having "run recently" (Phase 2)? → A: The
   config-sync workflow's most recent run must be within the last 14 days.
 - Q: How strict should the CI/CD workflow presence check be (Phase 2)? → A: Fail
@@ -52,8 +56,8 @@ shareable portfolio.
 
 **Independent Test**: Load the dashboard and confirm only active public
 repositories are listed, each with a working site link (when a homepage is set),
-description, topics, and last-activity dates. No authentication is required or
-offered.
+description, and topics. It is a showcase — no activity statistics are shown. No
+authentication is required or offered.
 
 **Acceptance Scenarios**:
 
@@ -68,8 +72,9 @@ offered.
    is excluded from the listing.
 5. **Given** a repository carries the `unmanaged` topic, **When** it is listed,
    **Then** it is visibly marked as `unmanaged`.
-6. **Given** the data snapshot was generated at a known time, **When** the
-   dashboard loads, **Then** the snapshot's freshness (generated-at) is shown.
+6. **Given** any repository is displayed, **When** the dashboard loads, **Then**
+   no per-repository activity statistics (e.g. last commit/push) are shown — it
+   is a showcase.
 
 ### Edge Cases
 
@@ -90,7 +95,8 @@ offered.
 - **FR-002**: The dashboard MUST NOT display private repositories in v1 and MUST
   NOT require or offer authentication.
 - **FR-003**: For each repository the dashboard MUST display its name,
-  description, primary topics, last commit date, and last push date.
+  description, and primary topics. As a showcase, it MUST NOT display
+  per-repository activity statistics (e.g. last commit or last push dates).
 - **FR-004**: The dashboard MUST display a hosted-site link for a repository taken
   solely from the repository's Homepage field; if unset, no link is shown.
 - **FR-005**: The dashboard MUST visibly mark repositories that carry the
@@ -98,8 +104,8 @@ offered.
 - **FR-006**: The public showcase MUST be served from a prebuilt data snapshot
   (regenerated on deploy and on a schedule) rather than live per-visitor GitHub
   API requests; the snapshot MUST contain only public, non-archived repositories.
-- **FR-007**: The dashboard MUST display the snapshot's generated-at timestamp so
-  viewers can gauge freshness.
+- **FR-007**: The snapshot MUST include a generated-at timestamp (used for
+  cache-busting and debugging). The showcase need not display it prominently.
 - **FR-008**: The dashboard MUST handle empty results and a missing/stale snapshot
   gracefully, without crashing and without exposing raw errors.
 - **FR-009**: The application MUST remain fully static in v1 (no backend, no
@@ -108,8 +114,9 @@ offered.
 ### Key Entities
 
 - **Repository (public)**: A public, non-archived repository. Attributes: name,
-  description, homepage, topics (incl. `unmanaged`), default branch, last commit
-  date, last push date, license.
+  description, homepage, topics (incl. `unmanaged`), default branch, license.
+  (The snapshot may also carry activity timestamps for Phase 2 forward-compat,
+  but the showcase does not display them.)
 - **Public Snapshot**: The prebuilt artifact powering the showcase. Attributes:
   generated-at timestamp; list of public repositories (no compliance data).
 
@@ -118,14 +125,14 @@ offered.
 ### Measurable Outcomes
 
 - **SC-001**: A visitor sees the complete list of the owner's active public
-  projects, each with description, topics, activity dates, and a site link where a
-  homepage exists, with zero private repositories exposed.
+  projects, each with description, topics, and a site link where a homepage
+  exists, with zero private repositories exposed.
 - **SC-002**: Repositories carrying the `unmanaged` topic are always shown and
   always labelled `Unmanaged`.
 - **SC-003**: The showcase loads without any per-visitor GitHub API call (served
   entirely from the prebuilt snapshot).
-- **SC-004**: A first-time visitor can understand a repository's identity and
-  recency (activity dates + site link) within 10 seconds, without documentation.
+- **SC-004**: A first-time visitor can understand a project's purpose (name,
+  description, and site link) within 10 seconds, without documentation.
 - **SC-005**: The v1 application performs no authentication and no write actions.
 
 ## Assumptions

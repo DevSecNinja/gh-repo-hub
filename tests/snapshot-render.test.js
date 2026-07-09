@@ -2,7 +2,6 @@ import { describe, it, expect } from "vitest";
 import {
   renderRepoCard,
   renderTopics,
-  formatDate,
   escapeHtml,
 } from "../assets/js/ui/repo-card.js";
 
@@ -12,38 +11,42 @@ const base = {
   description: "A public app",
   homepage: "https://example.com",
   topics: ["pwa"],
-  lastCommitAt: "2026-06-01T09:59:00Z",
-  lastPushAt: "2026-06-01T10:00:00Z",
 };
 
-describe("renderRepoCard", () => {
-  it("renders a site link only when a homepage is set", () => {
+describe("renderRepoCard (showcase)", () => {
+  it("renders a Visit site link only when a homepage is set", () => {
     const withSite = renderRepoCard(base);
     expect(withSite).toContain('href="https://example.com"');
-    expect(withSite).toContain("Site");
+    expect(withSite).toContain("Visit site");
 
     const withoutSite = renderRepoCard({ ...base, homepage: null });
-    expect(withoutSite).not.toContain("repo-card__site");
+    expect(withoutSite).not.toContain("Visit site");
+    expect(withoutSite).toContain("View on GitHub");
+  });
+
+  it("always links to the GitHub repository", () => {
+    expect(renderRepoCard(base)).toContain(
+      'href="https://github.com/DevSecNinja/public-app"',
+    );
+  });
+
+  it("shows no activity statistics", () => {
+    const html = renderRepoCard(base);
+    expect(html).not.toMatch(/last (commit|push)/i);
+    expect(html).not.toContain("repo-card__meta");
   });
 
   it("shows the unmanaged badge only when the topic is present", () => {
-    const managed = renderRepoCard(base);
-    expect(managed).not.toContain("badge-unmanaged");
-
-    const unmanaged = renderRepoCard({ ...base, topics: ["pwa", "unmanaged"] });
-    expect(unmanaged).toContain("badge-unmanaged");
+    expect(renderRepoCard(base)).not.toContain("badge-unmanaged");
+    expect(renderRepoCard({ ...base, topics: ["pwa", "unmanaged"] })).toContain(
+      "badge-unmanaged",
+    );
   });
 
   it("does not render the unmanaged topic as a normal chip", () => {
     const html = renderTopics(["pwa", "unmanaged"]);
     expect(html).toContain("pwa");
     expect(html).not.toContain(">unmanaged<");
-  });
-
-  it("formats dates and falls back to a dash", () => {
-    expect(formatDate("2026-06-01T10:00:00Z")).toBe("2026-06-01");
-    expect(formatDate(null)).toBe("—");
-    expect(formatDate("not-a-date")).toBe("—");
   });
 
   it("escapes HTML to prevent injection", () => {

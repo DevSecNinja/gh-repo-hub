@@ -1,32 +1,66 @@
 # gh-repo-hub
 
-A personal dashboard to monitor and stay in control of all my active GitHub
-repositories.
+A personal, static **showcase** of my active public GitHub projects. It presents
+each project (name, description, topics, and a link to its hosted site) as a
+portfolio — intentionally without activity statistics.
 
-## Goals
+Built with **GitHub spec-driven development**
+([Spec Kit](https://github.com/github/spec-kit)) — see
+[`specs/001-repo-dashboard/`](specs/001-repo-dashboard/).
 
-- List all **active** (non-archived) repositories, highlighting those tagged
-  `unmanaged`.
-- Show the **hosted site** link for each repo (from the repo's homepage /
-  details) when one exists.
-- Track **Renovate** status per repo: open & pending PRs, and whether Renovate
-  is configured correctly vs. where the repo deviates from the expected preset.
-- Surface repository health signals such as the **last commit** date and other
-  activity indicators.
+## What it does (v1)
 
-## Access model
+- Lists my **public, non-archived** repositories from a prebuilt snapshot.
+- Shows each project's **description**, **topics**, and a **site link** (from the
+  repository's Homepage field only).
+- Marks repositories carrying the `unmanaged` topic.
+- Fully static (Cloudflare Pages) — **no sign-in, no backend, no per-visitor
+  GitHub API calls**.
 
-- **Logged out:** shows only my personal, public repositories.
-- **Logged in:** additionally shows my private repositories.
+### Deferred to Phase 2 (GitHub App)
 
-## Development approach
+Private repositories, configuration-compliance checks, and a Renovate PR
+command-center are planned for a later phase built on a fine-grained, read-only
+**GitHub App**. See the "Deferred to Phase 2" section in
+[`spec.md`](specs/001-repo-dashboard/spec.md).
 
-This project is built using **GitHub Spec-Driven Development**
-([Spec Kit](https://github.com/github/spec-kit)). The workflow lives under
-`.specify/` and the Copilot slash-command prompts under `.github/prompts/`:
+## How it works
 
-1. `/speckit.constitution` — establish project principles
-2. `/speckit.specify` — create the baseline specification
-3. `/speckit.plan` — create the implementation plan
-4. `/speckit.tasks` — generate actionable tasks
-5. `/speckit.implement` — execute the implementation
+`scripts/generate-snapshot.mjs` runs in CI and writes `data/snapshot.json`
+(public, non-archived repos only; validated against
+[`data/snapshot.schema.json`](data/snapshot.schema.json)). The static front-end
+(`index.html` + `assets/`) renders that snapshot. `scripts/build.mjs` assembles
+the deployable `dist/` and stamps the service-worker `__BUILD_ID__`.
+
+## Local development
+
+```bash
+mise install          # toolchain (Node + linters)
+npm install           # dev deps (vitest, ajv)
+npm run snapshot      # build data/snapshot.json (uses GITHUB_TOKEN if set)
+npm run dev           # serve the site at http://localhost:8080
+npm test              # run unit tests (vitest)
+npm run build         # assemble dist/ (snapshot + build-id stamp)
+```
+
+Set `REPO_OWNER` to build a snapshot for a different owner (defaults to
+`DevSecNinja`). Set `GITHUB_TOKEN` to raise API rate limits locally.
+
+## Deployment
+
+Deployed via the reusable `DevSecNinja/.github` `pages.yml` workflow to
+**Cloudflare Pages** from a single combined
+[`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) (lint + test +
+build + deploy + release-please).
+
+### Required repository configuration
+
+- **Secrets**: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`,
+  `RELEASE_PLEASE_APP_PRIVATE_KEY`.
+- **Variables**: `RELEASE_PLEASE_APP_ID`.
+
+## Spec-driven workflow
+
+Artifacts live under `specs/001-repo-dashboard/`: `spec.md`, `plan.md`,
+`research.md`, `data-model.md`, `contracts/`, `quickstart.md`, and `tasks.md`.
+The project constitution is in `.specify/memory/constitution.md`.

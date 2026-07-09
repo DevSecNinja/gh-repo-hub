@@ -44,17 +44,6 @@ async function listPublicRepos(owner) {
   return repos;
 }
 
-async function fetchLastCommitAt(fullName, defaultBranch) {
-  try {
-    const commits = await ghGet(
-      `/repos/${fullName}/commits?per_page=1${defaultBranch ? `&sha=${defaultBranch}` : ""}`,
-    );
-    return commits?.[0]?.commit?.committer?.date ?? null;
-  } catch {
-    return null;
-  }
-}
-
 async function main() {
   console.log(`Building snapshot for owner "${OWNER}"...`);
   const raw = await listPublicRepos(OWNER);
@@ -62,17 +51,6 @@ async function main() {
   const active = raw.filter(
     (r) => r && r.archived === false && (r.visibility === "public" || r.private === false),
   );
-
-  // Per-repo last-commit lookups are only done when authenticated, to avoid
-  // exhausting the low unauthenticated rate limit. Without a token, lastCommitAt
-  // stays null and the UI relies on lastPushAt.
-  if (TOKEN) {
-    await Promise.all(
-      active.map(async (repo) => {
-        repo.lastCommitAt = await fetchLastCommitAt(repo.full_name, repo.default_branch);
-      }),
-    );
-  }
 
   const snapshot = buildSnapshot(active, new Date());
 
