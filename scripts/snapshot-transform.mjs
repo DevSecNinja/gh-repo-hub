@@ -28,7 +28,6 @@ export function mapRepository(repo) {
     homepage,
     topics: Array.isArray(repo.topics) ? repo.topics : [],
     defaultBranch: repo.default_branch,
-    lastCommitAt: repo.lastCommitAt ?? null,
     lastPushAt: repo.pushed_at,
     license: repo.license?.spdx_id ?? repo.license?.key ?? null,
     stars: typeof repo.stargazers_count === "number" ? repo.stargazers_count : 0,

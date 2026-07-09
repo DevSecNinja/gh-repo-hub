@@ -21,6 +21,7 @@ export async function loadSnapshot(url = "./data/snapshot.json") {
 
   return {
     generatedAt: typeof data.generatedAt === "string" ? data.generatedAt : null,
+    profile: data.profile ?? null,
     repositories: data.repositories,
   };
 }

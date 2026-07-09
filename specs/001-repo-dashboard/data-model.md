@@ -27,7 +27,6 @@ Represents one of the owner's repositories.
 | `homepage` | string \| null | The ONLY source of the hosted-site link |
 | `topics` | string[] | Includes `unmanaged` when present |
 | `defaultBranch` | string | Target of branch-protection check |
-| `lastCommitAt` | ISO datetime \| null | Latest default-branch commit date |
 | `lastPushAt` | ISO datetime | Repo `pushed_at` |
 | `license` | string \| null | SPDX id or null → license check fails |
 | `stars` | integer | Stargazers count (shown on cards) |
