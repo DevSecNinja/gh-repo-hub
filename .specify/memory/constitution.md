@@ -1,20 +1,33 @@
 <!--
 Sync Impact Report
 ==================
-Version change: 1.1.0 → 1.2.0
-Rationale: v1 is delivered as a fully static, no-authentication public showcase,
-so the OAuth-token-exchange Worker exception is not used. Generalise Principle II
-to require no backend by default and to route any future authenticated capability
-(planned via a GitHub App) through a fresh spec/plan cycle and Constitution
-Check, rather than pre-authorising a specific Worker mechanism (MINOR: materially
-changed guidance within an existing principle).
+Version change: 1.3.0 → 1.4.0
+Rationale: Phase 2 (specs/002-authenticated-features) changes the authentication
+mechanism from the GitHub App user-authorization (OAuth user-to-server) flow — which
+required a stateless token-exchange Worker — to a user-supplied fine-grained,
+READ-ONLY GitHub Personal Access Token (PAT) that the owner pastes and that is stored
+entirely client-side. This avoids frequent re-authentication (OAuth user tokens are
+short-lived) and, crucially, REMOVES the only backend component (the Worker),
+returning the app to a fully static posture and strengthening Principle II
+(Static-First & Serverless). The auth mechanism and token custody are changed and the
+Worker exception is neutralized, materially expanding/changing guidance within two
+existing principles without removing any principle (MINOR bump).
 
 Modified principles:
-  - II. Static-First & Serverless (removed the pre-authorised OAuth Worker
-    exception; require an amendment/new-cycle for any future backend component)
+  - II. Static-First & Serverless (removed the standing single-Worker exception for
+    minting GitHub App tokens; the dashboard is now fully static with authenticated
+    features powered by a user-supplied token held entirely client-side; a strictly
+    scoped process is retained for any FUTURE backend)
+  - IV. Least-Privilege, Privacy-Aware Access (token custody changed from a GitHub
+    App user-to-server token via a stateless Worker to a user-supplied fine-grained,
+    read-only PAT stored client-side in localStorage, sent only to the GitHub API;
+    added CSP hardening and token-revocation notes; no backend or third party ever
+    receives the token)
 Added principles: none
 Modified sections:
-  - Technology & Deployment Constraints (Auth + Data sources bullets updated)
+  - Technology & Deployment Constraints (Auth bullet updated to describe the
+    user-supplied fine-grained, read-only PAT stored client-side; removed references
+    to the token-exchange Worker, OAuth flow, and GitHub App client secret)
 Added sections: none
 
 Templates requiring updates:
@@ -46,16 +59,17 @@ change is traceable, reviewable, and intentional.
 
 The dashboard MUST ship as a static, client-side Progressive Web App: vanilla
 HTML/CSS/JavaScript ES modules with a service worker, deployable to Cloudflare
-Pages via the reusable `DevSecNinja/.github` `pages.yml` workflow. By default NO
-backend, serverless function, self-hosted database, or external service may be
-introduced. Any future capability that genuinely requires a backend component
-(e.g. minting GitHub App tokens for authenticated features) MUST be introduced
-through a dedicated `/speckit.specify` + `/speckit.plan` cycle and pass a fresh
-Constitution Check justifying the smallest possible, stateless component. Data is
-served as static files (YAML/JSON) — including a prebuilt snapshot for the public
-view — or fetched client-side from the GitHub API. A home-lab fallback is
-permitted ONLY if a hard requirement cannot be met this way, and MUST be
-justified in the plan's Complexity Tracking.
+Pages via the reusable `DevSecNinja/.github` `pages.yml` workflow. The dashboard
+is FULLY STATIC: there is NO backend, serverless function, self-hosted database,
+token-exchange Worker, or external service. Authenticated features are powered by
+a user-supplied token held entirely client-side — there is no backend and no
+server-side token exchange. Any FUTURE capability that genuinely requires a
+backend component MUST be introduced through a dedicated `/speckit.specify` +
+`/speckit.plan` cycle and pass a fresh Constitution Check justifying the smallest
+possible, stateless component. Data is served as static files (YAML/JSON) —
+including a prebuilt snapshot for the public view — or fetched client-side from
+the GitHub API. A home-lab fallback is permitted ONLY if a hard requirement
+cannot be met this way, and MUST be justified in the plan's Complexity Tracking.
 
 Rationale: Keeps hosting free, portable, and maintenance-light, matching the
 owner's preference to avoid hosting databases or external resources; deferring
@@ -80,18 +94,29 @@ reflecting the owner's minimal-dependency preference.
 
 The application MUST implement the two-tier access model exactly:
 - **Logged out:** display ONLY the owner's personal *public*, non-archived
-  repositories.
-- **Logged in:** additionally display the owner's *private* repositories.
+  repositories (the public showcase, served from the prebuilt snapshot).
+- **Logged in:** additionally display the *authenticated user's own* *private*,
+  non-archived repositories that their fine-grained, read-only token grants
+  access to. Access to private data is inherently limited by GitHub to the
+  authenticated user; no shared or privileged token is used, so one user can
+  never see another user's private repositories.
 
-Secrets MUST NEVER be committed. Any GitHub token supplied by the user stays
-client-side (in-memory or browser storage) and MUST request the least
-privilege necessary — read-only scopes sufficient to list repositories, read
-repo metadata/homepage, and read pull requests. The app performs no write
-operations against the GitHub API.
+Secrets MUST NEVER be committed. Authenticated features are powered by a
+user-supplied fine-grained, read-only Personal Access Token (PAT) that the owner
+pastes; it is stored client-side in browser storage (`localStorage`) and sent
+ONLY to the GitHub API for read-only requests. The token MUST be fine-grained and
+read-only, requesting the least privilege necessary — repository
+metadata/contents/pull-requests/administration/security-alerts READ scopes and no
+write scopes. The token is NEVER transmitted to any backend (there is none) or any
+third party, and a strict Content-Security-Policy MUST be enforced to reduce the
+XSS blast radius of a stored token. The owner can revoke the token at any time on
+GitHub. The app performs no write operations against the GitHub API.
 
-Rationale: Correctly gating private data behind authentication and enforcing
-read-only least privilege protects the owner's private information and limits
-blast radius if a token leaks.
+Rationale: Gating private data behind a user-supplied, fine-grained read-only
+token that GitHub scopes to the authenticated user enforces least privilege with
+no shared/privileged credential and no backend to compromise; keeping the token
+client-side, CSP-hardened, and revocable protects every user's private
+information and limits blast radius if a token leaks.
 
 ### V. Quality Gates & Conventional Workflow
 
@@ -113,9 +138,11 @@ project healthy and aligned with the owner's established repo conventions.
   busting.
 - **Hosting:** Cloudflare Pages via the reusable `DevSecNinja/.github`
   `pages.yml` workflow.
-- **Auth:** None in v1 (fully static, public data only). Authenticated features
-  are deferred to a future GitHub App (fine-grained, read-only), introduced via a
-  new spec/plan cycle per Principle II.
+- **Auth:** Authenticated features use a user-supplied fine-grained, read-only
+  GitHub Personal Access Token (PAT) stored client-side (`localStorage`) and sent
+  only to the GitHub API for read-only requests. There is no backend, no OAuth
+  flow, and no token-exchange Worker. The logged-out public view remains fully
+  static with public data only.
 - **Data sources:** A prebuilt snapshot (regenerated on deploy and on schedule),
   built in CI with a read-only token, powers the public view; static config in
   YAML/JSON when appropriate; client-side GitHub API reads only for future
@@ -153,4 +180,4 @@ MUST be justified in the plan's Complexity Tracking section or the amendment
 rejected. Dependent Spec Kit templates MUST be kept in sync when principles
 change.
 
-**Version**: 1.2.0 | **Ratified**: 2026-07-09 | **Last Amended**: 2026-07-09
+**Version**: 1.4.0 | **Ratified**: 2026-07-09 | **Last Amended**: 2026-07-12

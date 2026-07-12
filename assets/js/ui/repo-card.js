@@ -79,13 +79,23 @@ function renderStats(repo) {
 /**
  * Render a single repository showcase card.
  * @param {object} repo A PublicRepository (see data-model.md).
+ * @param {object} [options]
+ * @param {boolean} [options.private] Mark the card as a private repo (authenticated view).
+ * @param {string} [options.complianceBadge] Optional compliance badge HTML (authenticated view).
  * @returns {string} HTML string.
  */
-export function renderRepoCard(repo) {
+export function renderRepoCard(repo, options = {}) {
   const unmanaged = Array.isArray(repo.topics) && repo.topics.includes("unmanaged");
   const badge = unmanaged
     ? '<span class="badge-unmanaged" title="Excluded from management">unmanaged</span>'
     : "";
+
+  const isPrivate = options.private || repo.visibility === "private";
+  const privateBadge = isPrivate
+    ? '<span class="badge-private" title="Private repository">private</span>'
+    : "";
+
+  const compliance = options.complianceBadge || "";
 
   const description = repo.description
     ? `<p class="repo-card__desc">${escapeHtml(repo.description)}</p>`
@@ -98,12 +108,12 @@ export function renderRepoCard(repo) {
   const repoUrl = `https://github.com/${escapeHtml(repo.fullName)}`;
 
   return `
-    <article class="repo-card">
+    <article class="repo-card${isPrivate ? " repo-card--private" : ""}">
       <div class="repo-card__header">
         <h3 class="repo-card__name"><a href="${repoUrl}" rel="noopener noreferrer">${escapeHtml(
           repo.name,
         )}</a>${fork}</h3>
-        ${badge}
+        ${privateBadge}${badge}${compliance}
       </div>
       ${description}
       ${renderTopics(repo.topics)}

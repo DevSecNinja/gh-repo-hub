@@ -21,12 +21,30 @@ Built with **GitHub spec-driven development**
 - Fully static (Cloudflare Pages) — **no sign-in, no backend, no per-visitor
   GitHub API calls**.
 
-### Deferred to Phase 2 (GitHub App)
+### Authenticated features (Phase 2 — personal access token)
 
-Private repositories, configuration-compliance checks, and a Renovate PR
-command-center are planned for a later phase built on a fine-grained, read-only
-**GitHub App**. See the "Deferred to Phase 2" section in
-[`spec.md`](specs/001-repo-dashboard/spec.md).
+Signing in unlocks an owner/private view **on top of** the public showcase, all
+strictly read-only:
+
+- **Your private repos**: paste a **fine-grained, read-only Personal Access Token**
+  to additionally see your own *private*, non-archived repositories. The token is
+  stored only in your browser's `localStorage` (persists across reloads/restarts
+  until you sign out or the token expires/is revoked) and is sent only to the GitHub
+  API. GitHub scopes the token to *you*, so a different user pasting their own token
+  only ever sees *their own* repos — never anyone else's.
+- **Configuration compliance**: each non-`unmanaged` repo shows a rolled-up badge
+  (`Compliant` / `Warning` / `Deviating` / `Unmanaged`) that expands to the
+  individual pass/warn/fail/unknown checks (Renovate config, config-sync freshness,
+  CODEOWNERS, CI/CD, devcontainer, branch protection, security alerts, …). Compliance
+  is computed **client-side at view time**; private data is never persisted.
+- **Renovate PR command-center**: aggregates all open `renovate[bot]` PRs across your
+  repos with **"needs action"** (not auto-merge and open > 7 days) and **"auto-merge"**
+  (`[automerge]` title prefix) filters plus per-repo counts.
+
+The app is **fully static — no backend, no OAuth, no server-side secret**. A strict
+Content-Security-Policy limits where the page can send data (only `api.github.com`),
+reducing the XSS blast radius of the stored token. See
+[`specs/002-authenticated-features/`](specs/002-authenticated-features/).
 
 ## How it works
 
@@ -35,6 +53,11 @@ command-center are planned for a later phase built on a fine-grained, read-only
 [`data/snapshot.schema.json`](data/snapshot.schema.json)). The static front-end
 (`index.html` + `assets/`) renders that snapshot. `scripts/build.mjs` assembles
 the deployable `dist/` and stamps the service-worker `__BUILD_ID__`.
+
+The authenticated features layer on top: after the public-first first paint,
+`assets/js/auth/init.js` renders the sign-in control and — once you paste a valid
+token — loads your private repos, computes compliance client-side, and populates the
+Renovate command-center, all in memory only. There is no backend.
 
 ## Local development
 
@@ -48,14 +71,17 @@ npm run build         # assemble dist/ (snapshot + build-id stamp)
 ```
 
 Set `REPO_OWNER` to build a snapshot for a different owner (defaults to
-`DevSecNinja`). Set `GITHUB_TOKEN` to raise API rate limits locally.
+`DevSecNinja`). Set `GITHUB_TOKEN` to raise API rate limits locally. The
+authenticated features need no build-time configuration — you paste your token in
+the running app.
 
 ## Deployment
 
 Deployed via the reusable `DevSecNinja/.github` `pages.yml` workflow to
 **Cloudflare Pages** from a single combined
 [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) (lint + test +
-build + deploy + release-please).
+build + deploy + release-please). The site is fully static — there is no backend to
+deploy.
 
 ### Required repository configuration
 
@@ -63,8 +89,35 @@ build + deploy + release-please).
   `RELEASE_PLEASE_APP_PRIVATE_KEY`.
 - **Variables**: `RELEASE_PLEASE_APP_ID`.
 
+There are **no auth deploy secrets** — authentication uses a token you supply at
+runtime, held only in your browser.
+
+### Personal access token setup (authenticated features)
+
+Create a **fine-grained** personal access token
+([Settings → Developer settings → Fine-grained tokens](https://github.com/settings/personal-access-tokens/new))
+scoped to your own account with **read-only** repository permissions and **no write
+scopes**:
+
+| Repository permission | Access | Used for |
+|-----------------------|--------|----------|
+| Metadata | Read-only | Repo list, names, topics, visibility, homepage |
+| Contents | Read-only | Compliance file-presence checks |
+| Pull requests | Read-only | Renovate PR command-center |
+| Administration | Read-only | Branch-protection check |
+| Dependabot alerts | Read-only | Security-alerts check |
+| Secret scanning alerts | Read-only | Security-alerts check |
+
+Paste the token into the app's sign-in control. It is stored only in your browser's
+`localStorage` and sent only to `api.github.com`. Revoke it any time on GitHub;
+the app treats a rejected token as "sign in again". Checks whose permission you omit
+degrade to *unknown* rather than failing.
+
 ## Spec-driven workflow
 
-Artifacts live under `specs/001-repo-dashboard/`: `spec.md`, `plan.md`,
-`research.md`, `data-model.md`, `contracts/`, `quickstart.md`, and `tasks.md`.
-The project constitution is in `.specify/memory/constitution.md`.
+Artifacts live under `specs/`: the v1 public showcase in
+[`specs/001-repo-dashboard/`](specs/001-repo-dashboard/) and the Phase 2
+authenticated features in
+[`specs/002-authenticated-features/`](specs/002-authenticated-features/) — each with
+`spec.md`, `plan.md`, `research.md`, `data-model.md`, `contracts/`, `quickstart.md`,
+and `tasks.md`. The project constitution is in `.specify/memory/constitution.md`.

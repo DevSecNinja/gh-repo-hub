@@ -3,6 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.github.com; img-src 'self' https://avatars.githubusercontent.com data:; font-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; manifest-src 'self'"
+    />
     <meta name="theme-color" content="#0d1117" />
     <meta
       name="description"
@@ -19,17 +23,30 @@
     <a class="skip-link" href="#main">Skip to content</a>
 
     <header class="site-header">
+      <div id="auth-controls" class="auth-controls-wrap"></div>
       <div id="profile" class="profile-wrap"></div>
     </header>
 
     <main id="main" class="site-main">
-      <h2 class="section-title">Projects</h2>
-      <div id="controls" class="controls-wrap"></div>
-      <div class="toolbar">
-        <p id="result-count" class="result-count" role="status" aria-live="polite"></p>
-        <div id="view-toggle" class="view-toggle"></div>
-      </div>
-      <section id="repo-grid" class="repo-grid" aria-label="Projects"></section>
+      <nav id="view-nav" class="view-nav" aria-label="Sections" hidden>
+        <button type="button" class="view-nav__btn" data-section="projects" aria-pressed="true">Projects</button>
+        <button type="button" class="view-nav__btn" data-section="renovate" aria-pressed="false">Renovate PRs</button>
+      </nav>
+
+      <section id="projects-section" aria-labelledby="projects-title">
+        <h2 id="projects-title" class="section-title">Projects</h2>
+        <div id="controls" class="controls-wrap"></div>
+        <div class="toolbar">
+          <p id="result-count" class="result-count" role="status" aria-live="polite"></p>
+          <div id="view-toggle" class="view-toggle"></div>
+        </div>
+        <section id="repo-grid" class="repo-grid" aria-label="Projects"></section>
+      </section>
+
+      <section id="renovate-section" aria-labelledby="renovate-title" hidden>
+        <h2 id="renovate-title" class="section-title">Renovate PRs</h2>
+        <div id="renovate-center" class="renovate-center"></div>
+      </section>
     </main>
 
     <footer class="site-footer">

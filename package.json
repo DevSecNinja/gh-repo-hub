@@ -14,6 +14,9 @@
     "test": "vitest run",
     "test:watch": "vitest"
   },
+  "dependencies": {
+    "json5": "2.2.3"
+  },
   "devDependencies": {
     "ajv": "8.20.0",
     "axe-core": "4.12.1",

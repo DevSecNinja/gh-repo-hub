@@ -28,64 +28,166 @@ function saveView(view) {
 }
 
 async function main() {
-  const profileEl = document.getElementById("profile");
-  const controlsEl = document.getElementById("controls");
-  const gridEl = document.getElementById("repo-grid");
-  const countEl = document.getElementById("result-count");
-  const footerEl = document.getElementById("build-footer");
-  const viewToggleEl = document.getElementById("view-toggle");
+  const els = {
+    profile: document.getElementById("profile"),
+    controls: document.getElementById("controls"),
+    grid: document.getElementById("repo-grid"),
+    count: document.getElementById("result-count"),
+    footer: document.getElementById("build-footer"),
+    viewToggle: document.getElementById("view-toggle"),
+    authControls: document.getElementById("auth-controls"),
+    viewNav: document.getElementById("view-nav"),
+    projectsSection: document.getElementById("projects-section"),
+    renovateSection: document.getElementById("renovate-section"),
+    renovateCenter: document.getElementById("renovate-center"),
+  };
 
-  if (footerEl) footerEl.innerHTML = renderFooter(BUILD_ID);
+  if (els.footer) els.footer.innerHTML = renderFooter(BUILD_ID);
 
-  let allRepos = [];
-  let currentSort = "name";
-  let currentQuery = "";
-  let currentView = loadView();
+  // Auth-aware view state. `publicRepos` is the prebuilt snapshot (never
+  // persisted private data); `privateRepos` and everything derived from the
+  // authenticated session live in memory ONLY and are dropped on sign-out or
+  // expiry (two-tier model, FR-202/FR-203/FR-210).
+  const state = {
+    publicRepos: [],
+    privateRepos: [],
+    authenticated: false,
+    currentSort: "name",
+    currentQuery: "",
+    currentView: loadView(),
+    complianceByFullName: {},
+  };
+
+  // Extension point wired by User Story 1 (auth). Signed out this is a no-op
+  // and the view stays the Phase 1 public showcase.
+  let onAuthenticate = null;
 
   function applyView() {
-    gridEl.classList.toggle("repo-grid--list", currentView === "list");
-    if (viewToggleEl) viewToggleEl.innerHTML = renderViewToggle(currentView);
+    els.grid.classList.toggle("repo-grid--list", state.currentView === "list");
+    if (els.viewToggle) els.viewToggle.innerHTML = renderViewToggle(state.currentView);
   }
 
-  viewToggleEl?.addEventListener("click", (e) => {
+  els.viewToggle?.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-view]");
     if (!btn) return;
-    currentView = btn.dataset.view === "list" ? "list" : "cards";
-    saveView(currentView);
+    state.currentView = btn.dataset.view === "list" ? "list" : "cards";
+    saveView(state.currentView);
     applyView();
   });
 
   applyView();
 
-  function update() {
-    const repos = filterRepos(sortRepos(allRepos, currentSort), currentQuery);
-    renderShowcase(gridEl, countEl, repos, currentQuery);
+  // The set of repositories currently visible: public-only when signed out,
+  // public + the signed-in user's own private repos when authenticated.
+  function visibleRepos() {
+    return state.authenticated
+      ? [...state.publicRepos, ...state.privateRepos]
+      : state.publicRepos;
   }
+
+  function renderProjects() {
+    const repos = filterRepos(
+      sortRepos(visibleRepos(), state.currentSort),
+      state.currentQuery,
+    );
+    const badgeFor = state.authenticated
+      ? (repo) => state.complianceByFullName[repo.fullName] || ""
+      : null;
+    renderShowcase(els.grid, els.count, repos, state.currentQuery, { badgeFor });
+  }
+
+  // Re-render the current view for the current auth state. Called on first
+  // paint and on every sign-in / sign-out / expiry transition.
+  function rerender() {
+    renderProjects();
+  }
+
+  function showSection(section) {
+    const isRenovate = section === "renovate";
+    if (els.projectsSection) els.projectsSection.hidden = isRenovate;
+    if (els.renovateSection) els.renovateSection.hidden = !isRenovate;
+    els.viewNav?.querySelectorAll("[data-section]").forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(btn.dataset.section === section));
+    });
+  }
+
+  els.viewNav?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-section]");
+    if (!btn) return;
+    showSection(btn.dataset.section);
+  });
+
+  // Minimal app surface so auth/UI modules (US1+) can drive re-renders and hand
+  // private data in/out without persisting it.
+  const app = {
+    els,
+    state,
+    rerender,
+    showSection,
+    setAuthenticated(authenticated) {
+      state.authenticated = authenticated;
+      if (!authenticated) {
+        // Drop all in-memory private state on sign-out/expiry (FR-203/FR-210).
+        state.privateRepos = [];
+        state.complianceByFullName = {};
+        if (els.renovateCenter) els.renovateCenter.innerHTML = "";
+        showSection("projects");
+      }
+      if (els.viewNav) els.viewNav.hidden = !authenticated;
+      rerender();
+    },
+    setPrivateRepos(repos) {
+      state.privateRepos = Array.isArray(repos) ? repos : [];
+      rerender();
+    },
+    setComplianceBadges(map) {
+      state.complianceByFullName = map && typeof map === "object" ? map : {};
+      rerender();
+    },
+    renderRenovate(html) {
+      if (els.renovateCenter) els.renovateCenter.innerHTML = html || "";
+    },
+    registerAuthenticateHandler(fn) {
+      onAuthenticate = fn;
+    },
+    runAuthenticate() {
+      return onAuthenticate?.(app);
+    },
+  };
 
   try {
     const snapshot = await loadSnapshot();
-    allRepos = snapshot.repositories || [];
+    state.publicRepos = snapshot.repositories || [];
 
-    if (profileEl) profileEl.innerHTML = renderProfile(snapshot.profile);
-    if (controlsEl) controlsEl.innerHTML = renderControls(currentSort);
+    if (els.profile) els.profile.innerHTML = renderProfile(snapshot.profile);
+    if (els.controls) els.controls.innerHTML = renderControls(state.currentSort);
 
     const searchInput = document.getElementById("search-input");
     const sortSelect = document.getElementById("sort-select");
-    const form = controlsEl?.querySelector("form");
+    const form = els.controls?.querySelector("form");
     form?.addEventListener("submit", (e) => e.preventDefault());
 
     searchInput?.addEventListener("input", (e) => {
-      currentQuery = e.target.value;
-      update();
+      state.currentQuery = e.target.value;
+      renderProjects();
     });
     sortSelect?.addEventListener("change", (e) => {
-      currentSort = e.target.value;
-      update();
+      state.currentSort = e.target.value;
+      renderProjects();
     });
 
-    update();
+    rerender();
+
+    // Wire authenticated features (US1+). Kept in a dynamic import so the
+    // public-first first paint above is never blocked by auth code.
+    try {
+      const { initAuth } = await import("./auth/init.js");
+      await initAuth(app);
+    } catch (error) {
+      console.warn("Auth features unavailable:", error);
+    }
   } catch (error) {
-    gridEl.innerHTML = renderErrorState();
+    els.grid.innerHTML = renderErrorState();
     console.error("Failed to load snapshot:", error);
   }
 
