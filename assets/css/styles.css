@@ -795,6 +795,12 @@ a {
   margin: 0 auto 1rem;
 }
 
+/* The `hidden` attribute must win over the display:flex above so the section
+   nav stays hidden until the user is authenticated. */
+.view-nav[hidden] {
+  display: none;
+}
+
 .view-nav__btn {
   font: inherit;
   font-weight: 600;

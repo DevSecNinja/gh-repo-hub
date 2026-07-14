@@ -30,6 +30,18 @@ const APP_SHELL = [
   "./assets/js/ui/icons.js",
   "./assets/js/ui/footer.js",
   "./assets/js/ui/view-toggle.js",
+  "./assets/js/config.js",
+  "./assets/js/auth/init.js",
+  "./assets/js/auth/session.js",
+  "./assets/js/github/client.js",
+  "./assets/js/compliance/evidence.js",
+  "./assets/js/compliance/engine.js",
+  "./assets/js/renovate/classify.js",
+  "./assets/js/ui/compliance-badge.js",
+  "./assets/js/ui/auth-controls.js",
+  "./assets/js/ui/token-entry.js",
+  "./assets/js/ui/renovate-center.js",
+  "./assets/js/vendor/json5.min.mjs",
   "./data/snapshot.json",
 ];
 
