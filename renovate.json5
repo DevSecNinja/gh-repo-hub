@@ -13,4 +13,19 @@
     "github>DevSecNinja/.github//.renovate/packageRules.json5",
     "github>DevSecNinja/.github//.renovate/semanticCommits.json5",
   ],
+  customManagers: [
+    {
+      // Track the pinned version of the vendored json5 browser build so Renovate
+      // bumps it together with the json5 npm dependency. The minified code is not
+      // auto-regenerated: when this bumps, re-vendor assets/js/vendor/json5.min.js
+      // from the matching npm release (dist/index.min.mjs).
+      customType: "regex",
+      description: "Track vendored json5 browser build version",
+      managerFilePatterns: ["/assets/js/vendor/json5\\.min\\.js$/"],
+      matchStrings: [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s*\\n\\s*json5Version=(?<currentValue>\\S+)",
+      ],
+      datasourceTemplate: "{{{datasource}}}",
+    },
+  ],
 }

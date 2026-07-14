@@ -41,7 +41,7 @@ const APP_SHELL = [
   "./assets/js/ui/auth-controls.js",
   "./assets/js/ui/token-entry.js",
   "./assets/js/ui/renovate-center.js",
-  "./assets/js/vendor/json5.min.mjs",
+  "./assets/js/vendor/json5.min.js",
   "./data/snapshot.json",
 ];
 
