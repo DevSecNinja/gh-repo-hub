@@ -1,0 +1,236 @@
+/* =============================================================================
+ * Design proposal — "Showcase Pop"
+ * -----------------------------------------------------------------------------
+ * A bold, energetic portfolio treatment built to draw people in and make them
+ * want to explore the work: a vivid aurora backdrop, gradient headline text,
+ * glowing gradient-bordered cards that lift and light up on hover, and a
+ * high-contrast "Visit site" call to action.
+ *
+ * Loaded AFTER styles.css, so it overrides the base tokens and restyles the
+ * projects showcase without changing any markup or class names.
+ * ========================================================================== */
+
+:root {
+  --bg: #0a0a12;
+  --surface: #14141f;
+  --surface-2: #1e1e2e;
+  --border: rgba(255, 255, 255, 0.09);
+  --text: #f4f4fb;
+  --muted: #a5a5c2;
+  --accent: #7c5cff;
+  --warn-bg: #3a2a06;
+  --warn-text: #ffcf5c;
+  --radius: 18px;
+
+  /* Vivid brand gradient used across the proposal. */
+  --pop-grad: linear-gradient(120deg, #7c5cff 0%, #ff5c8a 50%, #ff9d5c 100%);
+  --pop-grad-soft: linear-gradient(120deg, #7c5cff33, #ff5c8a33);
+  --pop-glow: 0 0 0 1px rgba(255, 255, 255, 0.05),
+    0 18px 50px rgba(124, 92, 255, 0.28);
+  --pop-glow-hover: 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 24px 70px rgba(255, 92, 138, 0.4);
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  background-image:
+    radial-gradient(60rem 40rem at 15% -10%, rgba(124, 92, 255, 0.25), transparent 60%),
+    radial-gradient(50rem 40rem at 100% 0%, rgba(255, 92, 138, 0.2), transparent 55%),
+    radial-gradient(45rem 35rem at 50% 120%, rgba(255, 157, 92, 0.14), transparent 60%);
+  background-attachment: fixed;
+}
+
+/* --- Header / profile: a hero moment --------------------------------------- */
+
+.site-header {
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(124, 92, 255, 0.12), transparent);
+}
+
+.profile__avatar {
+  width: 104px;
+  height: 104px;
+  border: 0;
+  box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px transparent;
+  background: var(--pop-grad);
+  padding: 3px;
+}
+
+.profile__name {
+  font-size: clamp(1.9rem, 4.4vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  background: var(--pop-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.profile__bio {
+  font-size: 1.1rem;
+  color: var(--text);
+  max-width: 60ch;
+}
+
+.profile__link {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.profile__link:hover {
+  color: #ff8fb0;
+}
+
+/* --- Section title with an accent underline -------------------------------- */
+
+.section-title {
+  font-size: clamp(1.7rem, 3.4vw, 2.4rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.section-title::after {
+  content: "";
+  height: 4px;
+  width: 3.5rem;
+  border-radius: 999px;
+  background: var(--pop-grad);
+}
+
+/* --- Controls -------------------------------------------------------------- */
+
+.controls__input:focus,
+.controls__select:focus,
+.hide-tags[open] .hide-tags__summary {
+  border-color: transparent;
+  box-shadow: 0 0 0 2px #ff5c8a, 0 0 0 5px rgba(124, 92, 255, 0.25);
+  outline: none;
+}
+
+.refresh-btn:hover {
+  border-color: transparent;
+  box-shadow: 0 0 0 1px #ff5c8a;
+  color: #fff;
+}
+
+.view-toggle__btn[aria-pressed="true"] {
+  background: var(--pop-grad);
+  color: #fff;
+}
+
+/* --- The star of the show: project cards ----------------------------------- */
+
+.repo-grid {
+  gap: 1.4rem;
+}
+
+.repo-card {
+  position: relative;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    var(--pop-grad) border-box;
+  border: 1px solid transparent;
+  box-shadow: var(--pop-glow);
+  padding: 1.5rem 1.6rem;
+  overflow: hidden;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s ease;
+}
+
+/* A soft glow that blooms from the top on hover. */
+.repo-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(28rem 12rem at 50% -30%, rgba(124, 92, 255, 0.35), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .repo-card:hover {
+    transform: translateY(-6px) scale(1.01);
+    box-shadow: var(--pop-glow-hover);
+  }
+
+  .repo-card:hover::before {
+    opacity: 1;
+  }
+}
+
+.repo-card__name {
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.repo-card__name a {
+  color: var(--text);
+}
+
+.repo-card__name a:hover {
+  color: #ff8fb0;
+  text-decoration: none;
+}
+
+.repo-card__desc {
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.topic {
+  background: var(--pop-grad-soft);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #d8d2ff;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 0.22rem 0.75rem;
+}
+
+.repo-card__foot {
+  border-top: 1px solid var(--border);
+}
+
+/* Turn "Visit site" into a punchy gradient call to action. */
+.stat--primary {
+  background: var(--pop-grad);
+  color: #fff;
+  font-weight: 700;
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  box-shadow: 0 6px 18px rgba(255, 92, 138, 0.35);
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.stat--primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 26px rgba(255, 92, 138, 0.5);
+  text-decoration: none;
+}
+
+.stat--link:not(.stat--primary):hover {
+  color: #ff8fb0;
+}
+
+/* --- Section nav (Projects / Renovate) ------------------------------------- */
+
+.view-nav__btn[aria-pressed="true"] {
+  background: var(--pop-grad);
+  border-color: transparent;
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .repo-card,
+  .stat--primary {
+    transition: none;
+  }
+}
