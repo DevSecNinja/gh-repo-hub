@@ -4,7 +4,7 @@
 // used to parse `renovate.json5` / `devcontainer.json` (which may contain comments
 // or trailing commas).
 
-import JSON5 from "json5";
+import JSON5 from "../vendor/json5.min.js";
 
 /** Decode a GitHub Contents API base64 payload to text. */
 export function decodeContent(contentResponse) {
