@@ -161,12 +161,110 @@ a {
 }
 
 .controls__field--search {
-  flex: 1 1 260px;
+  flex: 1 1 180px;
 }
 
 .controls__field--sort {
   flex: 0 0 auto;
   min-width: 190px;
+}
+
+.controls__field--hide {
+  flex: 0 0 auto;
+  min-width: 180px;
+  position: relative;
+}
+
+.controls__label {
+  /* Match the <label> baseline used by the search/sort fields. */
+  color: var(--muted);
+}
+
+.hide-tags {
+  position: relative;
+}
+
+.hide-tags__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  list-style: none;
+  cursor: pointer;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: var(--radius);
+  padding: 0.55rem 0.75rem;
+  font-size: 1rem;
+  min-height: 44px;
+}
+
+.hide-tags__summary::-webkit-details-marker {
+  display: none;
+}
+
+.hide-tags__summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.hide-tags__chevron {
+  flex: 0 0 auto;
+  color: var(--muted);
+  transition: transform 0.15s ease;
+}
+
+.hide-tags[open] .hide-tags__summary {
+  border-color: var(--accent);
+}
+
+.hide-tags[open] .hide-tags__chevron {
+  transform: rotate(180deg);
+}
+
+.hide-tags__menu {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 0.35rem);
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.4rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgba(1, 4, 9, 0.5);
+}
+
+.hide-tags__option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: var(--radius);
+  color: var(--text);
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.hide-tags__option:hover {
+  background: var(--surface-2);
+}
+
+.hide-tags__checkbox {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hide-tags__chevron {
+    transition: none;
+  }
 }
 
 .controls__input,
@@ -207,6 +305,71 @@ a {
   gap: 1rem;
   flex-wrap: wrap;
   margin-bottom: 1rem;
+}
+
+.toolbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.4rem 0.8rem;
+}
+
+.refresh-btn:hover {
+  border-color: var(--accent);
+}
+
+.refresh-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.refresh-btn[disabled] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.refresh-btn[disabled] .refresh-btn__icon {
+  animation: refresh-spin 0.8s linear infinite;
+}
+
+@keyframes refresh-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.refresh-btn__icon {
+  display: inline-block;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .refresh-btn[disabled] .refresh-btn__icon {
+    animation: none;
+  }
 }
 
 .view-toggle__group {
@@ -342,6 +505,27 @@ a {
   white-space: nowrap;
 }
 
+.badge-private {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  background: var(--surface-2);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+  white-space: nowrap;
+}
+
+.repo-card__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
 .repo-card__foot {
   margin-top: auto;
   padding-top: 0.95rem;
@@ -413,6 +597,14 @@ a {
   text-align: center;
 }
 
+.sync-status {
+  margin: 0 0 0.4rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-align: center;
+  min-height: 1.1em;
+}
+
 .commit-link {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -466,6 +658,19 @@ a {
   justify-content: flex-end;
   max-width: 1200px;
   margin: 0 auto;
+}
+
+/* When rendered under the @handle in the profile header, the sign-in control
+   should sit left-aligned beneath the links rather than pinned to the right. */
+.profile__auth {
+  margin-top: 0.6rem;
+}
+
+.profile__auth .auth-controls,
+.profile__auth .token-entry {
+  justify-content: flex-start;
+  max-width: none;
+  margin: 0;
 }
 
 .auth-controls__btn {
@@ -717,6 +922,28 @@ a {
   flex-wrap: wrap;
   color: var(--muted);
   font-size: 0.8rem;
+}
+
+.renovate-repo-count {
+  font: inherit;
+  color: var(--muted);
+  background: var(--surface, rgba(148, 163, 184, 0.12));
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.3));
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.renovate-repo-count:hover {
+  border-color: var(--accent, #3b82f6);
+  color: var(--text);
+}
+
+.renovate-repo-count--active {
+  border-color: var(--accent, #3b82f6);
+  color: var(--text);
+  background: color-mix(in srgb, var(--accent, #3b82f6) 15%, transparent);
 }
 
 .renovate-repo-count span {

@@ -42,7 +42,7 @@ function renderRow(pr) {
   if (pr.isAutomerge) tags.push('<span class="renovate-pr__tag renovate-pr__tag--auto">auto-merge</span>');
   const age = pr.ageDays === 0 ? "today" : `${pr.ageDays}d open`;
   return `<li class="renovate-pr">
-    <a class="renovate-pr__link" href="${escapeText(pr.url)}" rel="noopener noreferrer">
+    <a class="renovate-pr__link" href="${escapeText(pr.url)}" target="_blank" rel="noopener noreferrer">
       <span class="renovate-pr__repo">${escapeText(pr.repoFullName)}</span>
       <span class="renovate-pr__title">${escapeText(pr.title)}</span>
     </a>
@@ -53,13 +53,16 @@ function renderRow(pr) {
 /**
  * Render the command-center for a set of (already classified) Renovate PRs.
  * @param {object[]} prs PRs augmented with classification fields.
- * @param {{ filter?: string }} [options] Active filter: "all" | "needs-action" | "auto-merge".
+ * @param {{ filter?: string, repo?: string|null }} [options] Active status
+ *   filter ("all" | "needs-action" | "auto-merge") and optional repo full-name
+ *   to narrow the list to a single repository.
  * @returns {string}
  */
-export function renderRenovateCenter(prs, { filter = "all" } = {}) {
+export function renderRenovateCenter(prs, { filter = "all", repo = null } = {}) {
   const all = prs || [];
   const counts = countByRepo(all);
-  const filtered = applyFilter(all, filter);
+  let filtered = applyFilter(all, filter);
+  if (repo) filtered = filtered.filter((pr) => pr.repoFullName === repo);
   const needsActionCount = all.filter((pr) => pr.needsAction).length;
   const autoCount = all.filter((pr) => pr.isAutomerge).length;
 
@@ -80,7 +83,14 @@ export function renderRenovateCenter(prs, { filter = "all" } = {}) {
 
   const repoSummary = Object.entries(counts)
     .sort((a, b) => b[1] - a[1])
-    .map(([repo, n]) => `<li class="renovate-repo-count">${escapeText(repo)} <span>${n}</span></li>`)
+    .map(([repoName, n]) => {
+      const active = repoName === repo;
+      return `<li><button type="button" class="renovate-repo-count${
+        active ? " renovate-repo-count--active" : ""
+      }" data-renovate-repo="${escapeText(repoName)}" aria-pressed="${
+        active ? "true" : "false"
+      }">${escapeText(repoName)} <span>${n}</span></button></li>`;
+    })
     .join("");
 
   const list =

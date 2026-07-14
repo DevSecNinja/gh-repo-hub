@@ -1,5 +1,5 @@
 import { loadSnapshot } from "./snapshot.js";
-import { sortRepos, filterRepos } from "./filter-sort.js";
+import { sortRepos, filterRepos, filterByHiddenTags } from "./filter-sort.js";
 import { renderProfile } from "./ui/profile.js";
 import { renderControls } from "./ui/controls.js";
 import { renderShowcase } from "./ui/showcase.js";
@@ -40,6 +40,9 @@ async function main() {
     projectsSection: document.getElementById("projects-section"),
     renovateSection: document.getElementById("renovate-section"),
     renovateCenter: document.getElementById("renovate-center"),
+    projectsRefresh: document.getElementById("projects-refresh"),
+    renovateRefresh: document.getElementById("renovate-refresh"),
+    syncStatus: document.getElementById("sync-status"),
   };
 
   if (els.footer) els.footer.innerHTML = renderFooter(BUILD_ID);
@@ -56,6 +59,8 @@ async function main() {
     currentQuery: "",
     currentView: loadView(),
     complianceByFullName: {},
+    complianceStatusByFullName: {},
+    hiddenTags: new Set(),
   };
 
   // Extension point wired by User Story 1 (auth). Signed out this is a no-op
@@ -86,9 +91,10 @@ async function main() {
   }
 
   function renderProjects() {
-    const repos = filterRepos(
-      sortRepos(visibleRepos(), state.currentSort),
-      state.currentQuery,
+    const repos = filterByHiddenTags(
+      filterRepos(sortRepos(visibleRepos(), state.currentSort), state.currentQuery),
+      state.hiddenTags,
+      state.complianceStatusByFullName,
     );
     const badgeFor = state.authenticated
       ? (repo) => state.complianceByFullName[repo.fullName] || ""
@@ -130,6 +136,7 @@ async function main() {
         // Drop all in-memory private state on sign-out/expiry (FR-203/FR-210).
         state.privateRepos = [];
         state.complianceByFullName = {};
+        state.complianceStatusByFullName = {};
         if (els.renovateCenter) els.renovateCenter.innerHTML = "";
         showSection("projects");
       }
@@ -140,12 +147,17 @@ async function main() {
       state.privateRepos = Array.isArray(repos) ? repos : [];
       rerender();
     },
-    setComplianceBadges(map) {
+    setComplianceBadges(map, statusMap) {
       state.complianceByFullName = map && typeof map === "object" ? map : {};
+      state.complianceStatusByFullName =
+        statusMap && typeof statusMap === "object" ? statusMap : {};
       rerender();
     },
     renderRenovate(html) {
       if (els.renovateCenter) els.renovateCenter.innerHTML = html || "";
+    },
+    setStatus(text) {
+      if (els.syncStatus) els.syncStatus.textContent = text || "";
     },
     registerAuthenticateHandler(fn) {
       onAuthenticate = fn;
@@ -155,11 +167,68 @@ async function main() {
     },
   };
 
+  // Refresh handlers (US2). `reloadAuthenticated` / `reloadRenovate` are
+  // registered by the auth module when a valid session exists; signed out they
+  // stay undefined and only the public snapshot is refreshed.
+  function nowLabel() {
+    return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  }
+
+  async function withBusy(button, fn) {
+    if (button) button.disabled = true;
+    try {
+      await fn();
+    } finally {
+      if (button) button.disabled = false;
+    }
+  }
+
+  async function refreshProjects() {
+    await withBusy(els.projectsRefresh, async () => {
+      app.setStatus("Refreshing projects…");
+      try {
+        const snapshot = await loadSnapshot();
+        state.publicRepos = snapshot.repositories || [];
+        rerender();
+        if (state.authenticated && typeof app.reloadAuthenticated === "function") {
+          await app.reloadAuthenticated();
+        }
+        app.setStatus(`Projects updated · ${nowLabel()}`);
+      } catch (error) {
+        console.warn("Failed to refresh projects:", error);
+        app.setStatus("Couldn't refresh projects. Please try again.");
+      }
+    });
+  }
+
+  async function refreshRenovate() {
+    if (!state.authenticated || typeof app.reloadRenovate !== "function") {
+      app.setStatus("Sign in to load Renovate PRs.");
+      return;
+    }
+    await withBusy(els.renovateRefresh, async () => {
+      app.setStatus("Refreshing Renovate PRs…");
+      try {
+        await app.reloadRenovate();
+        app.setStatus(`Renovate PRs updated · ${nowLabel()}`);
+      } catch (error) {
+        console.warn("Failed to refresh Renovate PRs:", error);
+        app.setStatus("Couldn't refresh Renovate PRs. Please try again.");
+      }
+    });
+  }
+
+  els.projectsRefresh?.addEventListener("click", refreshProjects);
+  els.renovateRefresh?.addEventListener("click", refreshRenovate);
+
   try {
     const snapshot = await loadSnapshot();
     state.publicRepos = snapshot.repositories || [];
 
     if (els.profile) els.profile.innerHTML = renderProfile(snapshot.profile);
+    // The sign-in control lives inside the rendered profile (under the @handle),
+    // so grab it after the profile paint — before initAuth() runs below.
+    els.authControls = document.getElementById("auth-controls");
     if (els.controls) els.controls.innerHTML = renderControls(state.currentSort);
 
     const searchInput = document.getElementById("search-input");
@@ -174,6 +243,22 @@ async function main() {
     sortSelect?.addEventListener("change", (e) => {
       state.currentSort = e.target.value;
       renderProjects();
+    });
+
+    // "Hide by tag" dropdown: each checked tag hides matching repos. The summary
+    // text reflects how many tags are active.
+    const hideText = document.getElementById("hide-tags-text");
+    els.controls?.querySelectorAll("[data-hide-tag]").forEach((box) => {
+      box.addEventListener("change", (e) => {
+        const tag = e.target.dataset.hideTag;
+        if (e.target.checked) state.hiddenTags.add(tag);
+        else state.hiddenTags.delete(tag);
+        if (hideText) {
+          const n = state.hiddenTags.size;
+          hideText.textContent = n === 0 ? "None hidden" : `${n} hidden`;
+        }
+        renderProjects();
+      });
     });
 
     rerender();

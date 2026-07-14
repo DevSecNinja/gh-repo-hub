@@ -49,6 +49,7 @@ export function renderProfile(profile) {
         ${bio}
         <p class="profile__facts">${facts.join(" · ")}</p>
         <p class="profile__links">${links.join("")}</p>
+        <div id="auth-controls" class="profile__auth"></div>
       </div>
     </div>
   `.trim();

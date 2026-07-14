@@ -94,16 +94,24 @@ async function pool(items, limit, worker) {
 async function loadCompliance(app, client, repos) {
   const context = { authenticated: true };
   const map = {};
+  const statusMap = {};
   await pool(repos, 4, async (repo) => {
     try {
       const evidence = repo.isUnmanaged ? {} : await gatherEvidence(client, repo);
       const compliance = evaluateRepository(repo, evidence, context);
       map[repo.fullName] = renderComplianceBadge(compliance, repo.name);
+      statusMap[repo.fullName] = compliance.status;
     } catch {
       /* a single repo failing must not break the rest */
     }
   });
-  app.setComplianceBadges(map);
+  app.setComplianceBadges(map, statusMap);
+}
+
+/** Re-render the Renovate command-center from the current view state. */
+function renderRenovateView(app) {
+  const { classified, filter, repo } = app._renovate;
+  app.renderRenovate(renderRenovateCenter(classified, { filter, repo }));
 }
 
 async function loadRenovate(app, client, repos) {
@@ -124,15 +132,9 @@ async function loadRenovate(app, client, repos) {
     }
   });
 
-  const classified = classifyAll(prs);
-  let filter = "all";
-  app.renderRenovate(renderRenovateCenter(classified, { filter }));
-  app.els.renovateCenter?.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-renovate-filter]");
-    if (!btn) return;
-    filter = btn.dataset.renovateFilter;
-    app.renderRenovate(renderRenovateCenter(classified, { filter }));
-  });
+  // Keep the active status/repo filters across reloads; only swap the data.
+  app._renovate.classified = classifyAll(prs);
+  renderRenovateView(app);
 }
 
 /** Load everything gated behind an authenticated session. */
@@ -140,6 +142,7 @@ async function loadAuthenticated(app, token) {
   const client = createGitHubClient({ token });
   app.setAuthenticated(true);
 
+  app.setStatus?.("Syncing your repositories…");
   const { repositories } = await client.listOwnerRepositories();
   const privateRepos = repositories.filter((r) => r.visibility === "private");
   app.setPrivateRepos(privateRepos);
@@ -148,9 +151,21 @@ async function loadAuthenticated(app, token) {
   // signed-in user's own private repos (all in memory only).
   const visible = [...app.state.publicRepos, ...privateRepos];
 
+  // Expose targeted reloads so the Projects/Renovate refresh buttons can re-run
+  // live sync without a full page reload (US2).
+  app.reloadAuthenticated = () => loadAuthenticated(app, token);
+  app.reloadRenovate = () =>
+    loadRenovate(app, createGitHubClient({ token }), [...app.state.publicRepos, ...app.state.privateRepos]);
+
   // Background enrichment — the repo grid is already visible; badges/PRs fill in.
-  loadCompliance(app, client, visible).catch(() => {});
-  loadRenovate(app, client, visible).catch(() => {});
+  app.setStatus?.("Evaluating compliance & Renovate PRs…");
+  Promise.all([
+    loadCompliance(app, client, visible).catch(() => {}),
+    loadRenovate(app, client, visible).catch(() => {}),
+  ]).then(() => {
+    const when = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    app.setStatus?.(`Synced · ${when}`);
+  });
 }
 
 /**
@@ -174,6 +189,29 @@ async function validateToken(token) {
  */
 export async function initAuth(app) {
   const authEl = app.els.authControls;
+
+  // Renovate command-center view state persists across live reloads so the
+  // active status/repo filters survive a refresh (US2).
+  if (!app._renovate) app._renovate = { classified: [], filter: "all", repo: null };
+
+  // Attach the Renovate filter/repo click handling once — the list HTML is
+  // re-rendered on every filter change and refresh, but this delegated listener
+  // on the stable container survives, avoiding duplicate handlers.
+  app.els.renovateCenter?.addEventListener("click", (e) => {
+    const filterBtn = e.target.closest("[data-renovate-filter]");
+    if (filterBtn) {
+      app._renovate.filter = filterBtn.dataset.renovateFilter;
+      renderRenovateView(app);
+      return;
+    }
+    const repoBtn = e.target.closest("[data-renovate-repo]");
+    if (repoBtn) {
+      const next = repoBtn.dataset.renovateRepo;
+      // Toggle the repo filter off when re-clicking the active repo.
+      app._renovate.repo = app._renovate.repo === next ? null : next;
+      renderRenovateView(app);
+    }
+  });
 
   function renderControls(extra = {}) {
     if (!authEl) return;
@@ -238,6 +276,11 @@ export async function initAuth(app) {
 
   onSignOut(() => {
     app.setAuthenticated(false);
+    // Drop live-sync capability and Renovate state on sign-out/expiry.
+    app.reloadAuthenticated = undefined;
+    app.reloadRenovate = undefined;
+    app._renovate = { classified: [], filter: "all", repo: null };
+    app.setStatus?.("");
     renderControls();
   });
 

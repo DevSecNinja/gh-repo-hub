@@ -23,7 +23,6 @@
     <a class="skip-link" href="#main">Skip to content</a>
 
     <header class="site-header">
-      <div id="auth-controls" class="auth-controls-wrap"></div>
       <div id="profile" class="profile-wrap"></div>
     </header>
 
@@ -38,18 +37,29 @@
         <div id="controls" class="controls-wrap"></div>
         <div class="toolbar">
           <p id="result-count" class="result-count" role="status" aria-live="polite"></p>
-          <div id="view-toggle" class="view-toggle"></div>
+          <div class="toolbar__actions">
+            <button type="button" id="projects-refresh" class="refresh-btn" title="Refresh projects">
+              <span class="refresh-btn__icon" aria-hidden="true">↻</span><span>Refresh</span>
+            </button>
+            <div id="view-toggle" class="view-toggle"></div>
+          </div>
         </div>
         <section id="repo-grid" class="repo-grid" aria-label="Projects"></section>
       </section>
 
       <section id="renovate-section" aria-labelledby="renovate-title" hidden>
-        <h2 id="renovate-title" class="section-title">Renovate PRs</h2>
+        <div class="section-head">
+          <h2 id="renovate-title" class="section-title">Renovate PRs</h2>
+          <button type="button" id="renovate-refresh" class="refresh-btn" title="Refresh Renovate PRs">
+            <span class="refresh-btn__icon" aria-hidden="true">↻</span><span>Refresh</span>
+          </button>
+        </div>
         <div id="renovate-center" class="renovate-center"></div>
       </section>
     </main>
 
     <footer class="site-footer">
+      <p id="sync-status" class="sync-status" role="status" aria-live="polite"></p>
       <div id="build-footer"></div>
     </footer>
 

@@ -107,17 +107,22 @@ export function renderRepoCard(repo, options = {}) {
 
   const repoUrl = `https://github.com/${escapeHtml(repo.fullName)}`;
 
+  const statusBadges = `${privateBadge}${badge}${compliance}`;
+  const status = statusBadges.trim()
+    ? `<div class="repo-card__status">${statusBadges}</div>`
+    : "";
+
   return `
     <article class="repo-card${isPrivate ? " repo-card--private" : ""}">
       <div class="repo-card__header">
         <h3 class="repo-card__name"><a href="${repoUrl}" rel="noopener noreferrer">${escapeHtml(
           repo.name,
         )}</a>${fork}</h3>
-        ${privateBadge}${badge}${compliance}
       </div>
       ${description}
       ${renderTopics(repo.topics)}
       ${renderStats(repo)}
+      ${status}
     </article>
   `.trim();
 }
