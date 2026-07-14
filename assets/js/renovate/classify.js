@@ -29,7 +29,10 @@ export function classifyRenovatePR(pr, now = Date.now()) {
   const elapsed = Math.max(0, toMillis(now) - toMillis(pr?.createdAt));
   const hoursOpen = elapsed / HOUR_MS;
   const ageDays = Math.floor(elapsed / DAY_MS);
-  const isAutomerge = typeof pr?.title === "string" && pr.title.startsWith("[automerge]");
+  // Renovate appends the `[automerge]` marker to the PR title (usually as a
+  // trailing tag, e.g. "chore(deps): update foo [automerge]"), so match it
+  // anywhere in the title rather than only as a prefix.
+  const isAutomerge = typeof pr?.title === "string" && pr.title.includes("[automerge]");
   const needsAction = !isAutomerge && hoursOpen > NEEDS_ACTION_HOURS;
   return { isAutomerge, ageDays, hoursOpen, needsAction };
 }

@@ -15,10 +15,13 @@ function prCreatedHoursAgo(hours, title = "Update dependency foo to v2") {
 }
 
 describe("classifyRenovatePR", () => {
-  it("detects the [automerge] prefix only at the start of the title", () => {
+  it("detects the [automerge] marker anywhere in the title", () => {
     expect(classifyRenovatePR({ title: "[automerge] Update foo", createdAt: NOW }, NOW).isAutomerge).toBe(true);
+    // Renovate's real convention is a trailing marker.
+    expect(
+      classifyRenovatePR({ title: "chore(deps): lock file maintenance [automerge]", createdAt: NOW }, NOW).isAutomerge,
+    ).toBe(true);
     expect(classifyRenovatePR({ title: "Update foo", createdAt: NOW }, NOW).isAutomerge).toBe(false);
-    expect(classifyRenovatePR({ title: "Update [automerge] foo", createdAt: NOW }, NOW).isAutomerge).toBe(false);
   });
 
   it("computes ageDays as a floored day count for display", () => {

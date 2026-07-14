@@ -26,7 +26,7 @@ classifyRenovatePR(pr, now) -> { isAutomerge, needsAction, ageDays, hoursOpen }
 
 ```text
 {
-  isAutomerge: boolean,   // pr.title starts with '[automerge]'
+  isAutomerge: boolean,   // pr.title contains the '[automerge]' marker
   ageDays: integer,       // floor((now - pr.createdAt) / 1 day) — for DISPLAY only
   hoursOpen: number,      // fractional-precise (now - pr.createdAt) / 1 hour
   needsAction: boolean    // !isAutomerge && hoursOpen > 168  (strictly > 7×24h)
@@ -35,7 +35,9 @@ classifyRenovatePR(pr, now) -> { isAutomerge, needsAction, ageDays, hoursOpen }
 
 ## Rules (must hold; covered by unit tests)
 
-1. `isAutomerge = pr.title` begins with the literal `[automerge]` prefix (FR-215).
+1. `isAutomerge = pr.title` contains the literal `[automerge]` marker anywhere in
+   the title (FR-215). Renovate emits it as a trailing tag, e.g.
+   `chore(deps): lock file maintenance [automerge]`.
 2. `ageDays = floor((now − pr.createdAt) / one day)` — exposed for **display** only.
 3. `hoursOpen = (now − pr.createdAt) / one hour` (fractional, not floored).
 4. `needsAction = !isAutomerge && hoursOpen > 168` — **strictly greater than 7 days**
@@ -60,8 +62,9 @@ classifyRenovatePR(pr, now) -> { isAutomerge, needsAction, ageDays, hoursOpen }
 
 ## Testability (Constitution Principle V)
 
-Unit tests (vitest, fixtures) MUST cover: `[automerge]` prefix detection (present /
-absent / mid-title), `ageDays` computation, the `needsAction` boolean across the
+Unit tests (vitest, fixtures) MUST cover: `[automerge]` marker detection (present as
+a leading or trailing tag / absent), `ageDays` computation, the `needsAction` boolean
+across the
 7-day boundary measured by `hoursOpen` (167h, exactly 168h, 169h, and the
 `ageDays == 7` but `hoursOpen > 168` case), the author filter, and per-repo count
 grouping. The helper performs no network or filesystem access.
