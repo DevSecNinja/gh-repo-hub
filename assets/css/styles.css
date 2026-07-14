@@ -691,13 +691,14 @@ a {
   align-items: center;
   gap: 0.4rem;
   font: inherit;
+  font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
   background: var(--surface-2);
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 0.4rem 0.9rem;
+  padding: 0.3rem 0.7rem;
 }
 
 .auth-controls__btn:hover {
