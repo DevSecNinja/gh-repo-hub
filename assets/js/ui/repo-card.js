@@ -95,7 +95,10 @@ export function renderRepoCard(repo, options = {}) {
     ? '<span class="badge-private" title="Private repository">private</span>'
     : "";
 
-  const compliance = options.complianceBadge || "";
+  // Unmanaged repos are excluded from management, so they surface only the
+  // `unmanaged` pill — never a compliance evaluation (which would otherwise
+  // duplicate the label as "Unmanaged" or mislead with an evaluated status).
+  const compliance = unmanaged ? "" : options.complianceBadge || "";
 
   const description = repo.description
     ? `<p class="repo-card__desc">${escapeHtml(repo.description)}</p>`

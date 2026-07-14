@@ -179,7 +179,7 @@ describe("accessibility — authenticated UI", () => {
   it("exposes the Renovate filters as pressed-state buttons", () => {
     mountAuth();
     const buttons = document.querySelectorAll("[data-renovate-filter]");
-    expect(buttons.length).toBe(3);
+    expect(buttons.length).toBe(4);
     buttons.forEach((btn) => expect(btn.getAttribute("aria-pressed")).toMatch(/true|false/));
   });
 });

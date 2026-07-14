@@ -33,6 +33,7 @@ export function countByRepo(prs) {
 function applyFilter(prs, filter) {
   if (filter === "needs-action") return prs.filter((pr) => pr.needsAction);
   if (filter === "auto-merge") return prs.filter((pr) => pr.isAutomerge);
+  if (filter === "manual") return prs.filter((pr) => !pr.isAutomerge);
   return prs;
 }
 
@@ -54,17 +55,21 @@ function renderRow(pr) {
  * Render the command-center for a set of (already classified) Renovate PRs.
  * @param {object[]} prs PRs augmented with classification fields.
  * @param {{ filter?: string, repo?: string|null }} [options] Active status
- *   filter ("all" | "needs-action" | "auto-merge") and optional repo full-name
- *   to narrow the list to a single repository.
+ *   filter ("all" | "needs-action" | "auto-merge" | "manual") and optional repo
+ *   full-name to narrow the list to a single repository.
  * @returns {string}
  */
 export function renderRenovateCenter(prs, { filter = "all", repo = null } = {}) {
   const all = prs || [];
-  const counts = countByRepo(all);
-  let filtered = applyFilter(all, filter);
+  // Per-repo counts reflect the active status filter so the chips update when the
+  // user switches between All / Needs action / Auto-merge / Manual.
+  const statusFiltered = applyFilter(all, filter);
+  const counts = countByRepo(statusFiltered);
+  let filtered = statusFiltered;
   if (repo) filtered = filtered.filter((pr) => pr.repoFullName === repo);
   const needsActionCount = all.filter((pr) => pr.needsAction).length;
   const autoCount = all.filter((pr) => pr.isAutomerge).length;
+  const manualCount = all.filter((pr) => !pr.isAutomerge).length;
 
   const filterBtn = (value, label) =>
     `<button type="button" class="renovate-filter" data-renovate-filter="${value}" aria-pressed="${
@@ -75,6 +80,7 @@ export function renderRenovateCenter(prs, { filter = "all", repo = null } = {}) 
     ${filterBtn("all", `All (${all.length})`)}
     ${filterBtn("needs-action", `Needs action (${needsActionCount})`)}
     ${filterBtn("auto-merge", `Auto-merge (${autoCount})`)}
+    ${filterBtn("manual", `Manual (${manualCount})`)}
   </div>`;
 
   if (all.length === 0) {

@@ -526,6 +526,12 @@ a {
   margin-top: 0.75rem;
 }
 
+/* The compliance badge is a <details> that carries a top margin for its
+   stand-alone use; inside the status row it must align with the sibling pills. */
+.repo-card__status .compliance {
+  margin-top: 0;
+}
+
 .repo-card__foot {
   margin-top: auto;
   padding-top: 0.95rem;
