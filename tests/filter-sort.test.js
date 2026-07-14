@@ -121,6 +121,15 @@ describe("filterByHiddenTags", () => {
     ).toEqual(["pub-managed"]);
   });
 
+  it("hides archived repos when the archived tag is active", () => {
+    const repos = [
+      { name: "active", fullName: "o/active", topics: [], archived: false },
+      { name: "old", fullName: "o/old", topics: [], archived: true },
+    ];
+    expect(filterByHiddenTags(repos, ["archived"], {}).map((r) => r.name)).toEqual(["active"]);
+    expect(filterByHiddenTags(repos, [], {}).length).toBe(2);
+  });
+
   it("exposes the supported hide-tag values", () => {
     expect(HIDE_TAG_VALUES).toEqual([
       "private",
@@ -129,6 +138,7 @@ describe("filterByHiddenTags", () => {
       "non-deviating",
       "unmanaged",
       "managed",
+      "archived",
     ]);
   });
 });

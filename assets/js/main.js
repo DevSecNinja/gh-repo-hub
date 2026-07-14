@@ -60,7 +60,7 @@ async function main() {
     currentView: loadView(),
     complianceByFullName: {},
     complianceStatusByFullName: {},
-    hiddenTags: new Set(),
+    hiddenTags: new Set(["archived"]),
   };
 
   // Extension point wired by User Story 1 (auth). Signed out this is a no-op
@@ -229,7 +229,7 @@ async function main() {
     // The sign-in control lives inside the rendered profile (under the @handle),
     // so grab it after the profile paint — before initAuth() runs below.
     els.authControls = document.getElementById("auth-controls");
-    if (els.controls) els.controls.innerHTML = renderControls(state.currentSort);
+    if (els.controls) els.controls.innerHTML = renderControls(state.currentSort, state.hiddenTags);
 
     const searchInput = document.getElementById("search-input");
     const sortSelect = document.getElementById("sort-select");

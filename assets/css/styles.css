@@ -633,6 +633,13 @@ a {
     justify-content: center;
   }
 
+  /* The sign-in / sign-out control lives under the @handle; center it (and the
+     token-entry form) to match the rest of the centered profile header. */
+  .profile__auth .auth-controls,
+  .profile__auth .token-entry {
+    justify-content: center;
+  }
+
   /* Let the sort control span the full width like the search box so the
      controls and toolbar share a consistent left/right edge. */
   .controls__field--sort {
@@ -832,6 +839,7 @@ a {
 .compliance-badge--deviating {
   background: #3d1418;
   color: #f85149;
+  text-transform: uppercase;
 }
 
 .compliance-badge--unmanaged {

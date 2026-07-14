@@ -62,6 +62,7 @@ export const HIDE_TAG_VALUES = [
   "non-deviating",
   "unmanaged",
   "managed",
+  "archived",
 ];
 
 /**
@@ -85,6 +86,7 @@ export function filterByHiddenTags(repos, hiddenTags, statusByFullName = {}) {
 
     if (hide.has("private") && isPrivate) return false;
     if (hide.has("public") && !isPrivate) return false;
+    if (hide.has("archived") && r.archived === true) return false;
     if (hide.has("unmanaged") && isUnmanaged) return false;
     if (hide.has("managed") && !isUnmanaged) return false;
     if (hide.has("deviating") && status === "Deviating") return false;

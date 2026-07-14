@@ -52,16 +52,17 @@ browser.**
 
 ## Entity: Repository (private + public)
 
-A non-archived repository — the owner's public repositories (from the snapshot) plus,
-when authenticated, the signed-in user's OWN private repositories. Same shape as
-Phase 1, now including `private` repositories when authenticated.
+A repository — the owner's public repositories (from the snapshot) plus,
+when authenticated, the signed-in user's OWN repositories (including archived
+ones). Same shape as Phase 1, now including `private` repositories when
+authenticated.
 
 | Field | Type | Notes |
 |-------|------|-------|
 | `name` | string | Repo name (used for lowercase-kebab-case check) |
 | `fullName` | string | `owner/name` |
 | `visibility` | enum(`public`,`private`) | Drives access gating |
-| `archived` | boolean | Archived repos excluded from ALL listings (FR-205) |
+| `archived` | boolean | Surfaced in the signed-in view; hidden by default via the `archived` hide tag |
 | `description` | string \| null | Null/empty → description check fails |
 | `homepage` | string \| null | The ONLY source of the hosted-site link |
 | `topics` | string[] | Includes `unmanaged` when present |
@@ -74,9 +75,11 @@ Phase 1, now including `private` repositories when authenticated.
 | `isUnmanaged` | boolean | Derived: `topics` includes `unmanaged` |
 
 **Validation / rules**:
-- Only non-`archived` repositories are surfaced regardless of visibility (FR-205).
-- Signed-out (public snapshot): only the owner's `visibility == public` repos appear (FR-202).
-- Signed-in: the owner's `public` snapshot + the signed-in user's OWN `private` non-archived repos appear (FR-201, FR-202).
+- The signed-in view surfaces the owner's repositories regardless of `archived`
+  status; archived repos are hidden by default via the `archived` hide tag (they
+  remain excluded from the public snapshot — see FR-205 / snapshot contract).
+- Signed-out (public snapshot): only the owner's `visibility == public`, non-archived repos appear (FR-202).
+- Signed-in: the owner's `public` snapshot + the signed-in user's OWN `private` repos (archived included) appear (FR-201, FR-202).
 - `isUnmanaged` repositories are exempt from compliance scoring (FR-211).
 
 ## Entity: ComplianceCheck (definition)

@@ -128,8 +128,8 @@ export function createGitHubClient({ token, fetchImpl = fetch, apiBase = GITHUB_
 
     /**
      * List the SIGNED-IN user's own repositories (public + private they can
-     * access), excluding archived ones regardless of visibility (FR-205).
-     * Maps to the data-model.md Repository shape.
+     * access), including archived ones (surfaced in the UI but hidden by default
+     * via the "archived" hide tag). Maps to the data-model.md Repository shape.
      * @returns {Promise<{ repositories: object[], incomplete: boolean }>}
      */
     async listOwnerRepositories() {
@@ -138,7 +138,7 @@ export function createGitHubClient({ token, fetchImpl = fetch, apiBase = GITHUB_
         sort: "full_name",
       });
       const repositories = items
-        .filter((r) => r && r.archived === false)
+        .filter((r) => r)
         .map(mapAuthenticatedRepository);
       return { repositories, incomplete };
     },
