@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Stacked project cards">
+  <defs>
+    <linearGradient id="tile3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b2330"/>
+      <stop offset="1" stop-color="#0d1117"/>
+    </linearGradient>
+    <linearGradient id="front" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4c9dff"/>
+      <stop offset="1" stop-color="#0a84ff"/>
+    </linearGradient>
+    <linearGradient id="gloss3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.16"/>
+      <stop offset="0.55" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- backing tile -->
+  <rect x="40" y="40" width="432" height="432" rx="104" fill="url(#tile3)"/>
+  <rect x="40.5" y="40.5" width="431" height="431" rx="103.5" fill="none"
+        stroke="#2f81f7" stroke-opacity="0.28" stroke-width="1"/>
+
+  <!-- back card -->
+  <rect x="186" y="150" width="212" height="150" rx="24" fill="#30363d"/>
+  <!-- middle card -->
+  <rect x="168" y="193" width="212" height="150" rx="24" fill="#1f6feb"/>
+  <!-- front card -->
+  <rect x="150" y="236" width="212" height="150" rx="24" fill="url(#front)"/>
+  <rect x="150" y="236" width="212" height="150" rx="24" fill="url(#gloss3)"/>
+
+  <!-- code glyph on the front card -->
+  <g fill="none" stroke="#ffffff" stroke-width="9"
+     stroke-linecap="round" stroke-linejoin="round">
+    <path d="M243 293 L229 311 L243 329"/>
+    <path d="M269 293 L283 311 L269 329"/>
+    <path d="M261 288 L251 334"/>
+  </g>
+</svg>

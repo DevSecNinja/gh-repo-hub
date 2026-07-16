@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">JP Circuit Monogram</title>
+  <desc id="desc">A blue and white geometric JP monogram on a dark rounded square.</desc>
+
+  <rect x="48" y="48" width="416" height="416" rx="96"
+        fill="#161b22" stroke="#2f81f7" stroke-width="8"/>
+
+  <path d="M142 142H216V300C216 344 190 370 157 370C124 370 102 347 102 314"
+        fill="none" stroke="#2f81f7" stroke-width="28"
+        stroke-linecap="round" stroke-linejoin="round"/>
+
+  <path d="M294 370V142H353C395 142 420 166 420 204C420 242 395 266 353 266H294"
+        fill="none" stroke="#f0f6fc" stroke-width="28"
+        stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

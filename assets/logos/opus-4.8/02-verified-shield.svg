@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Verified security shield">
+  <defs>
+    <linearGradient id="tile2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b2330"/>
+      <stop offset="1" stop-color="#0d1117"/>
+    </linearGradient>
+    <linearGradient id="shield" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2f81f7"/>
+      <stop offset="1" stop-color="#0a5bd6"/>
+    </linearGradient>
+    <linearGradient id="gloss2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.12"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- backing tile -->
+  <rect x="40" y="40" width="432" height="432" rx="104" fill="url(#tile2)"/>
+  <rect x="40.5" y="40.5" width="431" height="431" rx="103.5" fill="none"
+        stroke="#2f81f7" stroke-opacity="0.28" stroke-width="1"/>
+
+  <!-- shield body -->
+  <path d="M256 116
+           L360 152
+           L360 268
+           C360 328 316 368 256 396
+           C196 368 152 328 152 268
+           L152 152 Z"
+        fill="url(#shield)"/>
+  <path d="M256 116
+           L360 152
+           L360 268
+           C360 328 316 368 256 396
+           C196 368 152 328 152 268
+           L152 152 Z"
+        fill="url(#gloss2)"/>
+
+  <!-- verified checkmark as a node graph -->
+  <path d="M212 262 L244 300 L316 220" fill="none"
+        stroke="#ffffff" stroke-width="18"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#ffffff">
+    <circle cx="212" cy="262" r="13"/>
+    <circle cx="244" cy="300" r="13"/>
+    <circle cx="316" cy="220" r="13"/>
+  </g>
+</svg>

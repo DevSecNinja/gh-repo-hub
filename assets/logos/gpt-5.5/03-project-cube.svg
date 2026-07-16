@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Project Cube</title>
+  <desc id="desc">An isometric cube made from bright, muted, and blue project layers.</desc>
+
+  <rect x="48" y="48" width="416" height="416" rx="96"
+        fill="#161b22" stroke="#2f81f7" stroke-width="8"/>
+
+  <path d="M256 112L382 178L256 246L130 178Z"
+        fill="#f0f6fc" stroke="#0d1117" stroke-width="10"
+        stroke-linejoin="round"/>
+
+  <path d="M130 178L256 246V400L130 332Z"
+        fill="#8b949e" stroke="#0d1117" stroke-width="10"
+        stroke-linejoin="round"/>
+
+  <path d="M382 178L256 246V400L382 332Z"
+        fill="#2f81f7" stroke="#0d1117" stroke-width="10"
+        stroke-linejoin="round"/>
+
+  <path d="M205 151L256 178L307 151"
+        fill="none" stroke="#2f81f7" stroke-width="12"
+        stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
