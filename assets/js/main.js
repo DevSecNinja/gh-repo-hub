@@ -3,7 +3,7 @@ import { sortRepos, filterRepos, filterByHiddenTags } from "./filter-sort.js";
 import { renderProfile } from "./ui/profile.js";
 import { renderControls } from "./ui/controls.js";
 import { renderShowcase } from "./ui/showcase.js";
-import { collectDeviations, renderDeviations } from "./ui/deviations.js";
+import { collectDeviations, renderDeviations, renderDeviationControls, filterDeviations, sortDeviationGroups } from "./ui/deviations.js";
 import { renderErrorState } from "./ui/states.js";
 import { renderFooter } from "./ui/footer.js";
 import { renderViewToggle } from "./ui/view-toggle.js";
@@ -42,6 +42,7 @@ async function main() {
     renovateSection: document.getElementById("renovate-section"),
     renovateCenter: document.getElementById("renovate-center"),
     deviationsSection: document.getElementById("deviations-section"),
+    deviationsControls: document.getElementById("deviations-controls"),
     deviationsCenter: document.getElementById("deviations-center"),
     deviationsRefresh: document.getElementById("deviations-refresh"),
     projectsRefresh: document.getElementById("projects-refresh"),
@@ -66,6 +67,8 @@ async function main() {
     complianceByFullName: {},
     complianceStatusByFullName: {},
     hiddenTags: new Set(["archived"]),
+    deviationsQuery: "",
+    deviationsSort: "severity",
   };
 
   // Extension point wired by User Story 1 (auth). Signed out this is a no-op
@@ -109,9 +112,13 @@ async function main() {
 
   function renderDeviationsView() {
     if (!els.deviationsCenter) return;
-    const groups = state.authenticated
+    let groups = state.authenticated
       ? collectDeviations(visibleRepos(), state.complianceByFullName, state.ownerLogin)
       : [];
+    groups = sortDeviationGroups(
+      filterDeviations(groups, state.deviationsQuery),
+      state.deviationsSort,
+    );
     els.deviationsCenter.innerHTML = renderDeviations(groups, {
       authenticated: state.authenticated,
     });
@@ -267,6 +274,22 @@ async function main() {
       state.currentSort = e.target.value;
       renderProjects();
     });
+
+    // Deviations tab search + sort, mirroring the Projects controls.
+    if (els.deviationsControls) {
+      els.deviationsControls.innerHTML = renderDeviationControls(state.deviationsSort);
+      els.deviationsControls
+        .querySelector("form")
+        ?.addEventListener("submit", (e) => e.preventDefault());
+      document.getElementById("deviations-search")?.addEventListener("input", (e) => {
+        state.deviationsQuery = e.target.value;
+        renderDeviationsView();
+      });
+      document.getElementById("deviations-sort")?.addEventListener("change", (e) => {
+        state.deviationsSort = e.target.value;
+        renderDeviationsView();
+      });
+    }
 
     // "Hide by tag" dropdown: each checked tag hides matching repos. The summary
     // text reflects how many tags are active.

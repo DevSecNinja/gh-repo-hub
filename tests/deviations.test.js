@@ -1,5 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { collectDeviations, renderDeviations } from "../assets/js/ui/deviations.js";
+import {
+  collectDeviations,
+  renderDeviations,
+  filterDeviations,
+  sortDeviationGroups,
+  renderDeviationControls,
+} from "../assets/js/ui/deviations.js";
 import { renderRepoCard } from "../assets/js/ui/repo-card.js";
 
 const repos = [
@@ -74,6 +80,56 @@ describe("renderDeviations", () => {
     expect(html).toContain("Renovate config");
     expect(html).toContain("no Renovate config found");
     expect(html).toContain("https://github.com/DevSecNinja/alpha");
+  });
+});
+
+describe("filterDeviations", () => {
+  const groups = collectDeviations(repos, compliance, "DevSecNinja");
+
+  it("keeps a group whose deviation label matches, with all its repos", () => {
+    const out = filterDeviations(groups, "renovate");
+    const g = out.find((x) => x.checkId === "renovate-config");
+    expect(g.repos.map((r) => r.name)).toEqual(["alpha", "beta"]);
+  });
+
+  it("filters repos within a group by name when the label doesn't match", () => {
+    const out = filterDeviations(groups, "alpha");
+    const g = out.find((x) => x.checkId === "renovate-config");
+    expect(g.repos.map((r) => r.name)).toEqual(["alpha"]);
+    expect(out.find((x) => x.checkId === "devcontainer")).toBeUndefined();
+  });
+
+  it("returns all groups for an empty query", () => {
+    expect(filterDeviations(groups, "  ")).toHaveLength(groups.length);
+  });
+});
+
+describe("sortDeviationGroups", () => {
+  const groups = collectDeviations(repos, compliance, "DevSecNinja");
+
+  it("sorts by name A→Z", () => {
+    const labels = sortDeviationGroups(groups, "name").map((g) => g.label);
+    expect(labels).toEqual([...labels].sort((a, b) => a.localeCompare(b)));
+  });
+
+  it("sorts by most repos first", () => {
+    const counts = sortDeviationGroups(groups, "repos").map((g) => g.repos.length);
+    expect(counts).toEqual([...counts].sort((a, b) => b - a));
+  });
+
+  it("keeps fails before warns for severity (default)", () => {
+    const sorted = sortDeviationGroups(groups, "severity");
+    const failIdx = sorted.findIndex((g) => g.status === "fail");
+    const warnIdx = sorted.findIndex((g) => g.status === "warn");
+    expect(failIdx).toBeLessThan(warnIdx);
+  });
+});
+
+describe("renderDeviationControls", () => {
+  it("marks the current sort option as selected", () => {
+    const html = renderDeviationControls("repos");
+    expect(html).toContain('value="repos" selected');
+    expect(html).toContain('id="deviations-search"');
   });
 });
 

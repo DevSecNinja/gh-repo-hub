@@ -75,6 +75,101 @@ export function collectDeviations(repos, complianceByFullName, ownerLogin = "") 
     );
 }
 
+/** Supported sort keys for the deviations view. `severity` is the default. */
+export const DEVIATION_SORT_KEYS = ["severity", "repos", "name"];
+
+/**
+ * Filter deviation groups by a free-text query. A group is kept when its label
+ * matches; otherwise its repos are filtered by name / full name / reason and the
+ * group is dropped when none remain. Mirrors the Projects tab search.
+ * @param {ReturnType<typeof collectDeviations>} groups
+ * @param {string} query
+ * @returns {ReturnType<typeof collectDeviations>}
+ */
+export function filterDeviations(groups, query) {
+  const q = String(query || "").trim().toLowerCase();
+  if (q === "") return [...(groups || [])];
+  return (groups || [])
+    .map((group) => {
+      if (group.label.toLowerCase().includes(q)) return group;
+      const repos = group.repos.filter((r) =>
+        `${r.name} ${r.fullName} ${r.detail}`.toLowerCase().includes(q),
+      );
+      return { ...group, repos };
+    })
+    .filter((group) => group.repos.length > 0);
+}
+
+/**
+ * Sort deviation groups.
+ * - severity: fails before warnings, then most repos, then label
+ * - repos: most repos first, then label
+ * - name: label A→Z
+ * @param {ReturnType<typeof collectDeviations>} groups
+ * @param {string} [key]
+ * @returns {ReturnType<typeof collectDeviations>}
+ */
+export function sortDeviationGroups(groups, key = "severity") {
+  const list = [...(groups || [])];
+  switch (key) {
+    case "repos":
+      return list.sort(
+        (a, b) => b.repos.length - a.repos.length || a.label.localeCompare(b.label),
+      );
+    case "name":
+      return list.sort((a, b) => a.label.localeCompare(b.label));
+    case "severity":
+    default:
+      return list.sort(
+        (a, b) =>
+          severityRank(a.status) - severityRank(b.status) ||
+          b.repos.length - a.repos.length ||
+          a.label.localeCompare(b.label),
+      );
+  }
+}
+
+/**
+ * Render the Deviations search + sort controls, mirroring the Projects tab.
+ * @param {string} [currentSort]
+ * @returns {string}
+ */
+export function renderDeviationControls(currentSort = "severity") {
+  const options = [
+    { value: "severity", label: "Severity" },
+    { value: "repos", label: "Most repos" },
+    { value: "name", label: "Name (A–Z)" },
+  ]
+    .map(
+      (o) =>
+        `<option value="${o.value}"${o.value === currentSort ? " selected" : ""}>${o.label}</option>`,
+    )
+    .join("");
+
+  return `
+    <form class="controls" role="search" aria-label="Filter deviations">
+      <div class="controls__field controls__field--search">
+        <label for="deviations-search">Search</label>
+        <input
+          id="deviations-search"
+          class="controls__input"
+          type="search"
+          name="q"
+          placeholder="Search deviations…"
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
+      <div class="controls__field controls__field--sort">
+        <label for="deviations-sort">Sort by</label>
+        <select id="deviations-sort" class="controls__select" name="sort">
+          ${options}
+        </select>
+      </div>
+    </form>
+  `.trim();
+}
+
 function renderRepoItem(item) {
   const url = `https://github.com/${escapeHtml(item.fullName)}`;
   const priv = item.visibility === "private"
