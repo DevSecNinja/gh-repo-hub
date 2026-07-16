@@ -1,11 +1,15 @@
 /* =============================================================================
  * Design proposal — "Liquid Glass"
  * -----------------------------------------------------------------------------
- * A redesign inspired by Apple's iOS 26 "Liquid Glass" design language:
- * translucent, layered glass materials that blur and refract the content
- * behind them, bright specular edge highlights, soft floating shadows, deep
- * concentric corner radii, and the system accent blue. Adapts automatically to
- * light and dark appearance.
+ * A redesign grounded in Apple's "Adopting Liquid Glass" guidance
+ * (developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass).
+ *
+ * Core principle: Liquid Glass is a distinct *functional* layer reserved for
+ * NAVIGATION and CONTROLS — the sticky header, the section tab bar, the toolbar
+ * buttons, and the search / sort / filter controls. CONTENT (repo cards,
+ * Renovate cards, deviation groups, badges, footer) stays SOLID and in focus so
+ * it is never competing with the interface for attention. Glass is used
+ * sparingly, never layered glass-on-glass, and always has a solid fallback.
  *
  * Loaded AFTER styles.css, so it overrides the base tokens and restyles the
  * showcase without changing any markup or class names. Pure CSS: no bundler and
@@ -15,9 +19,10 @@
 :root {
   /* Light appearance (default). */
   --bg: #eef1f6;
-  --surface: rgba(255, 255, 255, 0.62);
-  --surface-2: rgba(255, 255, 255, 0.42);
-  --border: rgba(255, 255, 255, 0.6);
+  /* Content surfaces are OPAQUE — content is never glass. */
+  --surface: #ffffff;
+  --surface-2: #f4f6fb;
+  --border: rgba(0, 0, 0, 0.08);
   --text: #1b1b1f;
   --muted: #5b5b66;
   --accent: #0a84ff;
@@ -25,18 +30,25 @@
   --warn-text: #8a6d00;
   --radius: 22px;
 
-  /* Liquid Glass material system. */
+  /* Solid content elevation (soft, floating, but fully legible). */
+  --content-shadow: 0 1px 2px rgba(20, 25, 40, 0.05), 0 10px 30px rgba(20, 25, 40, 0.08);
+  --content-shadow-hover: 0 2px 8px rgba(20, 25, 40, 0.08), 0 20px 50px rgba(20, 25, 40, 0.14);
+
+  /* Liquid Glass material — used ONLY on navigation + controls. */
+  --glass: rgba(255, 255, 255, 0.55);
+  --glass-2: rgba(255, 255, 255, 0.4);
+  --glass-border: rgba(255, 255, 255, 0.6);
   --lg-radius-sm: 14px;
   --lg-radius-pill: 999px;
-  --lg-blur: saturate(180%) blur(22px);
-  --lg-blur-strong: saturate(200%) blur(34px);
-  /* Bright specular top edge + hairline bottom, over a floating drop shadow. */
+  --lg-blur: saturate(180%) blur(20px);
+  --lg-blur-strong: saturate(200%) blur(30px);
+  /* Bright specular top edge + hairline bottom — the light catching the glass. */
   --lg-edge:
     inset 0 1px 0 rgba(255, 255, 255, 0.85),
     inset 0 0 0 1px rgba(255, 255, 255, 0.25),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.06);
-  --lg-shadow: 0 1px 2px rgba(20, 25, 40, 0.06), 0 14px 40px rgba(20, 25, 40, 0.14);
-  --lg-shadow-hover: 0 2px 6px rgba(20, 25, 40, 0.1), 0 26px 70px rgba(20, 25, 40, 0.22);
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05);
+  --lg-shadow: 0 1px 2px rgba(20, 25, 40, 0.06), 0 10px 30px rgba(20, 25, 40, 0.12);
+  --lg-shadow-hover: 0 2px 6px rgba(20, 25, 40, 0.1), 0 18px 46px rgba(20, 25, 40, 0.18);
   --lg-glow: 0 0 0 4px color-mix(in srgb, var(--accent) 24%, transparent);
   --lg-tint: color-mix(in srgb, var(--accent) 10%, transparent);
   --lg-font:
@@ -44,36 +56,44 @@
     "Helvetica Neue", system-ui, sans-serif;
   color-scheme: light;
 
-  /* Ambient colour wash behind the glass so surfaces have something to refract. */
+  /* A faint ambient wash so the glass nav has something subtle to refract,
+     kept light enough that solid content stays fully in focus. */
   --lg-page:
-    radial-gradient(120% 90% at 12% -10%, rgba(10, 132, 255, 0.22), transparent 60%),
-    radial-gradient(120% 90% at 100% 0%, rgba(191, 90, 242, 0.18), transparent 55%),
-    radial-gradient(120% 120% at 50% 120%, rgba(48, 209, 175, 0.16), transparent 55%);
+    radial-gradient(110% 80% at 12% -10%, rgba(10, 132, 255, 0.14), transparent 60%),
+    radial-gradient(110% 80% at 100% 0%, rgba(191, 90, 242, 0.1), transparent 55%),
+    radial-gradient(120% 120% at 50% 120%, rgba(48, 209, 175, 0.08), transparent 55%);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #05060a;
-    --surface: rgba(30, 32, 40, 0.55);
-    --surface-2: rgba(40, 42, 52, 0.5);
-    --border: rgba(255, 255, 255, 0.16);
+    --surface: #1c1e26;
+    --surface-2: #262933;
+    --border: rgba(255, 255, 255, 0.1);
     --text: #f4f5f9;
     --muted: #a2a3ad;
     --accent: #0a84ff;
     --warn-bg: rgba(255, 214, 10, 0.14);
     --warn-text: #ffd60a;
+
+    --content-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 12px 32px rgba(0, 0, 0, 0.5);
+    --content-shadow-hover: 0 2px 8px rgba(0, 0, 0, 0.55), 0 22px 56px rgba(0, 0, 0, 0.65);
+
+    --glass: rgba(30, 32, 40, 0.55);
+    --glass-2: rgba(40, 42, 52, 0.5);
+    --glass-border: rgba(255, 255, 255, 0.16);
     --lg-edge:
       inset 0 1px 0 rgba(255, 255, 255, 0.28),
       inset 0 0 0 1px rgba(255, 255, 255, 0.08),
       inset 0 -1px 0 rgba(0, 0, 0, 0.4);
-    --lg-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 18px 48px rgba(0, 0, 0, 0.6);
-    --lg-shadow-hover: 0 2px 8px rgba(0, 0, 0, 0.55), 0 30px 80px rgba(0, 0, 0, 0.75);
+    --lg-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 14px 38px rgba(0, 0, 0, 0.55);
+    --lg-shadow-hover: 0 2px 8px rgba(0, 0, 0, 0.55), 0 24px 64px rgba(0, 0, 0, 0.7);
     --lg-tint: color-mix(in srgb, var(--accent) 22%, transparent);
     color-scheme: dark;
     --lg-page:
-      radial-gradient(120% 90% at 12% -10%, rgba(10, 132, 255, 0.28), transparent 60%),
-      radial-gradient(120% 90% at 100% 0%, rgba(191, 90, 242, 0.22), transparent 55%),
-      radial-gradient(120% 120% at 50% 120%, rgba(48, 209, 175, 0.18), transparent 55%);
+      radial-gradient(110% 80% at 12% -10%, rgba(10, 132, 255, 0.2), transparent 60%),
+      radial-gradient(110% 80% at 100% 0%, rgba(191, 90, 242, 0.14), transparent 55%),
+      radial-gradient(120% 120% at 50% 120%, rgba(48, 209, 175, 0.1), transparent 55%);
   }
 }
 
@@ -88,24 +108,37 @@ body {
   background-attachment: fixed;
 }
 
-/* --- Header / profile ----------------------------------------------------- */
+/* --- Header: the primary glass navigation bar ----------------------------- */
 
 .site-header {
   position: sticky;
   top: 0;
   z-index: 30;
-  background: var(--surface);
+  background: var(--glass);
   -webkit-backdrop-filter: var(--lg-blur-strong);
   backdrop-filter: var(--lg-blur-strong);
   border-bottom: 0;
   box-shadow: var(--lg-edge), 0 8px 30px rgba(20, 25, 40, 0.12);
 }
 
+/* Scroll edge effect: a soft fade at the base of the sticky bar keeps content
+   legible as it scrolls beneath the glass. */
+.site-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -18px;
+  height: 18px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.05), transparent);
+}
+
 .profile__avatar {
   width: 96px;
   height: 96px;
   border: 0;
-  box-shadow: var(--lg-edge), var(--lg-shadow);
+  box-shadow: var(--lg-edge), var(--content-shadow);
 }
 
 .profile__name {
@@ -133,30 +166,46 @@ body {
   margin-bottom: 1.1rem;
 }
 
-/* --- Shared glass material ------------------------------------------------ */
+/* --- Section tab bar (Projects / Deviations / Renovate) ------------------- */
 
-.controls__input,
-.controls__select,
-.hide-tags__summary,
-.refresh-btn,
-.auth-controls__btn,
-.view-toggle__group,
-.repo-card,
-.renovate-card,
-.deviation-group {
+.view-nav {
+  gap: 3px;
+  padding: 4px;
+  background: var(--glass-2);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--lg-radius-pill);
+  width: fit-content;
+  box-shadow: var(--lg-edge), var(--lg-shadow);
   -webkit-backdrop-filter: var(--lg-blur);
   backdrop-filter: var(--lg-blur);
 }
 
-/* --- Controls ------------------------------------------------------------- */
+.view-nav__btn {
+  border: 0;
+  border-radius: var(--lg-radius-pill);
+  color: var(--muted);
+  background: transparent;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.view-nav__btn[aria-pressed="true"] {
+  background: var(--glass);
+  color: var(--text);
+  border-color: transparent;
+  box-shadow: var(--lg-edge), var(--lg-shadow);
+}
+
+/* --- Controls (search / sort / hide tags) — glass controls ---------------- */
 
 .controls__input,
 .controls__select,
 .hide-tags__summary {
   border-radius: var(--lg-radius-sm);
   border: 1px solid transparent;
-  background: var(--surface);
+  background: var(--glass);
   box-shadow: var(--lg-edge), var(--lg-shadow);
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
   transition: box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
 }
 
@@ -168,10 +217,11 @@ body {
   outline: none;
 }
 
+/* Popover menu: glass, but never stacked on another glass surface. */
 .hide-tags__menu {
   border-radius: var(--lg-radius-sm);
-  border: 1px solid var(--border);
-  background: var(--surface);
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
   box-shadow: var(--lg-edge), var(--lg-shadow-hover);
   -webkit-backdrop-filter: var(--lg-blur-strong);
   backdrop-filter: var(--lg-blur-strong);
@@ -182,21 +232,23 @@ body {
   border-radius: 8px;
 }
 
-/* --- Toolbar: refresh + segmented view toggle ----------------------------- */
+/* --- Toolbar: refresh + segmented view toggle — glass controls ------------ */
 
 .refresh-btn,
 .auth-controls__btn {
   border-radius: var(--lg-radius-pill);
   border: 1px solid transparent;
-  background: var(--surface);
+  background: var(--glass);
   box-shadow: var(--lg-edge), var(--lg-shadow);
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
   padding: 0.5rem 1rem;
   transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 
 .refresh-btn:hover,
 .auth-controls__btn:hover {
-  background: var(--surface-2);
+  background: var(--glass-2);
   box-shadow: var(--lg-edge), var(--lg-shadow-hover);
 }
 
@@ -205,20 +257,27 @@ body {
   transform: scale(0.96);
 }
 
+/* glassProminent: the primary action (sign in) gets a tinted, filled glass. */
 .auth-controls__btn--primary {
-  background: color-mix(in srgb, var(--accent) 90%, white 0%);
+  background: color-mix(in srgb, var(--accent) 92%, transparent);
   color: #fff;
   border-color: transparent;
   box-shadow: var(--lg-edge), 0 8px 24px color-mix(in srgb, var(--accent) 40%, transparent);
 }
 
+.auth-controls__btn--primary:hover {
+  background: var(--accent);
+}
+
 .view-toggle__group {
   border-radius: var(--lg-radius-pill);
-  border: 1px solid var(--border);
-  background: var(--surface-2);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-2);
   padding: 3px;
   overflow: visible;
   box-shadow: var(--lg-edge);
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
 }
 
 .view-toggle__btn {
@@ -232,48 +291,38 @@ body {
 }
 
 .view-toggle__btn[aria-pressed="true"] {
-  background: var(--surface);
+  background: var(--glass);
   color: var(--text);
   box-shadow: var(--lg-edge), var(--lg-shadow);
 }
 
-/* --- Cards ---------------------------------------------------------------- */
+/* --- Content: cards stay SOLID and in focus (never glass) ----------------- */
 
 .repo-grid {
   gap: 1.25rem;
 }
 
-.repo-card {
+.repo-card,
+.renovate-card,
+.deviation-group {
   position: relative;
   border-radius: var(--radius);
-  border: 1px solid transparent;
+  border: 1px solid var(--border);
   background: var(--surface);
-  box-shadow: var(--lg-edge), var(--lg-shadow);
-  padding: 1.4rem 1.5rem;
+  box-shadow: var(--content-shadow);
   overflow: hidden;
-  isolation: isolate;
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
 }
 
-/* A soft specular sheen that pools toward the top-left, like light catching a
-   pane of glass. */
-.repo-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.35),
-    rgba(255, 255, 255, 0) 42%
-  );
-  pointer-events: none;
+.repo-card {
+  padding: 1.4rem 1.5rem;
 }
 
 @media (hover: hover) {
-  .repo-card:hover {
+  .repo-card:hover,
+  .renovate-card:hover {
     transform: translateY(-4px);
-    box-shadow: var(--lg-edge), var(--lg-shadow-hover);
+    box-shadow: var(--content-shadow-hover);
   }
 }
 
@@ -314,73 +363,32 @@ body {
   color: var(--accent);
 }
 
-/* --- Badges & compliance -------------------------------------------------- */
-
+/* Badges are solid, legible chips on solid content. */
 .badge-private,
 .badge-unmanaged,
 .compliance-badge {
   border-radius: var(--lg-radius-pill);
-  box-shadow: var(--lg-edge);
-  -webkit-backdrop-filter: var(--lg-blur);
-  backdrop-filter: var(--lg-blur);
-}
-
-/* --- Section nav (Projects / Deviations / Renovate) ----------------------- */
-
-.view-nav {
-  gap: 3px;
-  padding: 4px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: var(--lg-radius-pill);
-  width: fit-content;
-  box-shadow: var(--lg-edge), var(--lg-shadow);
-  -webkit-backdrop-filter: var(--lg-blur);
-  backdrop-filter: var(--lg-blur);
-}
-
-.view-nav__btn {
-  border: 0;
-  border-radius: var(--lg-radius-pill);
-  color: var(--muted);
-  background: transparent;
-  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.view-nav__btn[aria-pressed="true"] {
-  background: var(--surface);
-  color: var(--text);
-  border-color: transparent;
-  box-shadow: var(--lg-edge), var(--lg-shadow);
 }
 
 /* --- Deviations view (present once its PR lands; harmless otherwise) ------- */
-
-.deviation-group {
-  border: 1px solid transparent;
-  background: var(--surface);
-  border-radius: var(--radius);
-  box-shadow: var(--lg-edge), var(--lg-shadow);
-}
 
 .deviation-repo,
 .deviation-repo:first-child {
   border-top-color: var(--border);
 }
 
-/* --- Footer --------------------------------------------------------------- */
+/* --- Footer (content — solid) --------------------------------------------- */
 
 .site-footer {
   border-top: 1px solid var(--border);
   background: var(--surface);
-  -webkit-backdrop-filter: var(--lg-blur);
-  backdrop-filter: var(--lg-blur);
 }
 
-/* --- Motion / fallbacks --------------------------------------------------- */
+/* --- Accessibility fallbacks ---------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
   .repo-card,
+  .renovate-card,
   .refresh-btn,
   .auth-controls__btn,
   .view-toggle__btn,
@@ -389,18 +397,62 @@ body {
   }
 }
 
-/* Browsers without backdrop-filter get solid, legible surfaces instead of
-   near-transparent panels. */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+/* Respect reduced transparency: replace every glass surface with a solid,
+   fully opaque material and drop the blur. Apple requires glass to degrade to
+   a solid appearance for this setting. */
+@media (prefers-reduced-transparency: reduce) {
   :root {
-    --surface: #ffffff;
-    --surface-2: #f0f2f7;
+    --glass: var(--surface);
+    --glass-2: var(--surface-2);
+    --glass-border: var(--border);
+  }
+
+  .site-header,
+  .view-nav,
+  .controls__input,
+  .controls__select,
+  .hide-tags__summary,
+  .hide-tags__menu,
+  .refresh-btn,
+  .auth-controls__btn,
+  .view-toggle__group {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .site-header::after {
+    display: none;
+  }
+}
+
+/* Increased contrast: firm up hairlines and mute the ambient wash. */
+@media (prefers-contrast: more) {
+  :root {
+    --border: rgba(0, 0, 0, 0.28);
+    --glass-border: rgba(0, 0, 0, 0.28);
+    --lg-page: none;
   }
 
   @media (prefers-color-scheme: dark) {
     :root {
-      --surface: #1c1e26;
-      --surface-2: #262933;
+      --border: rgba(255, 255, 255, 0.32);
+      --glass-border: rgba(255, 255, 255, 0.32);
+    }
+  }
+}
+
+/* Browsers without backdrop-filter get solid, legible surfaces instead of
+   near-transparent panels. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --glass: #ffffff;
+    --glass-2: #f0f2f7;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --glass: #1c1e26;
+      --glass-2: #262933;
     }
   }
 }
