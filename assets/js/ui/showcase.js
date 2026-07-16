@@ -8,7 +8,7 @@ import { renderEmptyState } from "./states.js";
  * @param {object[]} repos Already sorted/filtered repositories.
  * @param {string} [query] Current search query (affects the empty message).
  * @param {object} [options]
- * @param {(repo: object) => string} [options.badgeFor] Optional per-repo compliance badge HTML.
+ * @param {(repo: object) => object} [options.badgeFor] Optional per-repo compliance evaluation object.
  */
 export function renderShowcase(gridEl, countEl, repos, query = "", options = {}) {
   const list = repos || [];
@@ -20,7 +20,7 @@ export function renderShowcase(gridEl, countEl, repos, query = "", options = {})
           .map((repo) =>
             renderRepoCard(repo, {
               private: repo.visibility === "private",
-              complianceBadge: badgeFor ? badgeFor(repo) : "",
+              compliance: badgeFor ? badgeFor(repo) : null,
             }),
           )
           .join("");

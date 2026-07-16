@@ -31,6 +31,7 @@
     <main id="main" class="site-main">
       <nav id="view-nav" class="view-nav" aria-label="Sections" hidden>
         <button type="button" class="view-nav__btn" data-section="projects" aria-pressed="true">Projects</button>
+        <button type="button" class="view-nav__btn" data-section="deviations" aria-pressed="false">Deviations</button>
         <button type="button" class="view-nav__btn" data-section="renovate" aria-pressed="false">Renovate PRs</button>
       </nav>
 
@@ -47,6 +48,16 @@
           </div>
         </div>
         <section id="repo-grid" class="repo-grid" aria-label="Projects"></section>
+      </section>
+
+      <section id="deviations-section" aria-labelledby="deviations-title" hidden>
+        <div class="section-head">
+          <h2 id="deviations-title" class="section-title">Deviations</h2>
+          <button type="button" id="deviations-refresh" class="refresh-btn" title="Refresh deviations">
+            <span class="refresh-btn__icon" aria-hidden="true">↻</span><span>Refresh</span>
+          </button>
+        </div>
+        <div id="deviations-center" class="deviations-center"></div>
       </section>
 
       <section id="renovate-section" aria-labelledby="renovate-title" hidden>

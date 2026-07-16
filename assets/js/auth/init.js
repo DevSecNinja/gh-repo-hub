@@ -11,7 +11,6 @@ import { getSession, saveSession, clearSession, onSignOut } from "./session.js";
 import { createGitHubClient } from "../github/client.js";
 import { buildEvidence } from "../compliance/evidence.js";
 import { evaluateRepository } from "../compliance/engine.js";
-import { renderComplianceBadge } from "../ui/compliance-badge.js";
 import { renderAuthControls } from "../ui/auth-controls.js";
 import { renderTokenEntry } from "../ui/token-entry.js";
 import { classifyAll, renderRenovateCenter } from "../ui/renovate-center.js";
@@ -99,7 +98,8 @@ async function loadCompliance(app, client, repos) {
     try {
       const evidence = repo.isUnmanaged ? {} : await gatherEvidence(client, repo);
       const compliance = evaluateRepository(repo, evidence, context);
-      map[repo.fullName] = renderComplianceBadge(compliance, repo.name);
+      // Store the raw evaluation object; the UI renders badges/deviations from it.
+      map[repo.fullName] = compliance;
       statusMap[repo.fullName] = compliance.status;
     } catch {
       /* a single repo failing must not break the rest */
@@ -151,6 +151,14 @@ async function loadAuthenticated(app, token) {
   // signed-in user's own private repos (all in memory only).
   const visible = [...app.state.publicRepos, ...privateRepos];
 
+  // Compliance/deviations are only meaningful for the showcase owner's repos
+  // (e.g. DevSecNinja/*), so a signed-in visitor's own private repos are not
+  // scored. Fall back to scoring everything if the owner is unknown.
+  const ownerLogin = String(app.state.ownerLogin || "").toLowerCase();
+  const ownedVisible = ownerLogin
+    ? visible.filter((r) => String(r.fullName || "").split("/")[0].toLowerCase() === ownerLogin)
+    : visible;
+
   // Expose targeted reloads so the Projects/Renovate refresh buttons can re-run
   // live sync without a full page reload (US2).
   app.reloadAuthenticated = () => loadAuthenticated(app, token);
@@ -160,7 +168,7 @@ async function loadAuthenticated(app, token) {
   // Background enrichment — the repo grid is already visible; badges/PRs fill in.
   app.setStatus?.("Evaluating compliance & Renovate PRs…");
   Promise.all([
-    loadCompliance(app, client, visible).catch(() => {}),
+    loadCompliance(app, client, ownedVisible).catch(() => {}),
     loadRenovate(app, client, visible).catch(() => {}),
   ]).then(() => {
     const when = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
