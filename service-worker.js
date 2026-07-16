@@ -42,6 +42,13 @@ const APP_SHELL = [
   "./assets/js/ui/token-entry.js",
   "./assets/js/ui/renovate-center.js",
   "./assets/js/vendor/json5.min.js",
+  "./assets/img/logo.svg",
+  "./assets/img/favicon-16.png",
+  "./assets/img/favicon-32.png",
+  "./assets/img/apple-touch-icon.png",
+  "./assets/img/icon-192.png",
+  "./assets/img/icon-512.png",
+  "./assets/img/icon-maskable-512.png",
   "./data/snapshot.json",
 ];
 

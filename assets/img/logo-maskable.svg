@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Projects of Jean-Paul van Ravensberg">
+  <!-- Full-bleed, opaque background for Android/PWA maskable masking. The shield
+       sits inside the central 80% safe zone so no detail is clipped. -->
+  <rect x="0" y="0" width="512" height="512" fill="#161b22"/>
+
+  <g transform="translate(256 256) scale(1.12) translate(-256 -256)">
+    <path d="M256 112L378 156V250C378 327 330 372 256 402C182 372 134 327 134 250V156Z"
+          fill="#0d1117" stroke="#2f81f7" stroke-width="18"
+          stroke-linejoin="round"/>
+
+    <path d="M204 246L256 204L308 246L256 300Z"
+          fill="none" stroke="#f0f6fc" stroke-width="12"
+          stroke-linecap="round" stroke-linejoin="round"/>
+
+    <circle cx="204" cy="246" r="17" fill="#2f81f7"/>
+    <circle cx="256" cy="204" r="17" fill="#f0f6fc"/>
+    <circle cx="308" cy="246" r="17" fill="#2f81f7"/>
+    <circle cx="256" cy="300" r="17" fill="#f0f6fc"/>
+  </g>
+</svg>
