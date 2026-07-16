@@ -3,6 +3,7 @@ import { sortRepos, filterRepos, filterByHiddenTags } from "./filter-sort.js";
 import { renderProfile } from "./ui/profile.js";
 import { renderControls } from "./ui/controls.js";
 import { renderShowcase } from "./ui/showcase.js";
+import { collectDeviations, renderDeviations } from "./ui/deviations.js";
 import { renderErrorState } from "./ui/states.js";
 import { renderFooter } from "./ui/footer.js";
 import { renderViewToggle } from "./ui/view-toggle.js";
@@ -40,6 +41,9 @@ async function main() {
     projectsSection: document.getElementById("projects-section"),
     renovateSection: document.getElementById("renovate-section"),
     renovateCenter: document.getElementById("renovate-center"),
+    deviationsSection: document.getElementById("deviations-section"),
+    deviationsCenter: document.getElementById("deviations-center"),
+    deviationsRefresh: document.getElementById("deviations-refresh"),
     projectsRefresh: document.getElementById("projects-refresh"),
     renovateRefresh: document.getElementById("renovate-refresh"),
     syncStatus: document.getElementById("sync-status"),
@@ -55,6 +59,7 @@ async function main() {
     publicRepos: [],
     privateRepos: [],
     authenticated: false,
+    ownerLogin: "",
     currentSort: "name",
     currentQuery: "",
     currentView: loadView(),
@@ -97,21 +102,36 @@ async function main() {
       state.complianceStatusByFullName,
     );
     const badgeFor = state.authenticated
-      ? (repo) => state.complianceByFullName[repo.fullName] || ""
+      ? (repo) => state.complianceByFullName[repo.fullName] || null
       : null;
     renderShowcase(els.grid, els.count, repos, state.currentQuery, { badgeFor });
+  }
+
+  function renderDeviationsView() {
+    if (!els.deviationsCenter) return;
+    const groups = state.authenticated
+      ? collectDeviations(visibleRepos(), state.complianceByFullName, state.ownerLogin)
+      : [];
+    els.deviationsCenter.innerHTML = renderDeviations(groups, {
+      authenticated: state.authenticated,
+    });
   }
 
   // Re-render the current view for the current auth state. Called on first
   // paint and on every sign-in / sign-out / expiry transition.
   function rerender() {
     renderProjects();
+    renderDeviationsView();
   }
 
   function showSection(section) {
     const isRenovate = section === "renovate";
-    if (els.projectsSection) els.projectsSection.hidden = isRenovate;
+    const isDeviations = section === "deviations";
+    const isProjects = !isRenovate && !isDeviations;
+    if (els.projectsSection) els.projectsSection.hidden = !isProjects;
+    if (els.deviationsSection) els.deviationsSection.hidden = !isDeviations;
     if (els.renovateSection) els.renovateSection.hidden = !isRenovate;
+    if (isDeviations) renderDeviationsView();
     els.viewNav?.querySelectorAll("[data-section]").forEach((btn) => {
       btn.setAttribute("aria-pressed", String(btn.dataset.section === section));
     });
@@ -138,6 +158,7 @@ async function main() {
         state.complianceByFullName = {};
         state.complianceStatusByFullName = {};
         if (els.renovateCenter) els.renovateCenter.innerHTML = "";
+        if (els.deviationsCenter) els.deviationsCenter.innerHTML = "";
         showSection("projects");
       }
       if (els.viewNav) els.viewNav.hidden = !authenticated;
@@ -219,11 +240,13 @@ async function main() {
   }
 
   els.projectsRefresh?.addEventListener("click", refreshProjects);
+  els.deviationsRefresh?.addEventListener("click", refreshProjects);
   els.renovateRefresh?.addEventListener("click", refreshRenovate);
 
   try {
     const snapshot = await loadSnapshot();
     state.publicRepos = snapshot.repositories || [];
+    state.ownerLogin = snapshot.profile?.login || "";
 
     if (els.profile) els.profile.innerHTML = renderProfile(snapshot.profile);
     // The sign-in control lives inside the rendered profile (under the @handle),
