@@ -1,7 +1,7 @@
 {
-  "name": "gh-repo-hub — Project Showcase",
-  "short_name": "repo-hub",
-  "description": "A showcase of active public GitHub projects.",
+  "name": "Projects of Jean-Paul van Ravensberg",
+  "short_name": "JP Projects",
+  "description": "An always-current showcase of the open-source projects, apps and tools built by Jean-Paul van Ravensberg (DevSecNinja).",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
