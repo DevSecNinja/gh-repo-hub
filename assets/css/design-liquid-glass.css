@@ -1,0 +1,406 @@
+/* =============================================================================
+ * Design proposal — "Liquid Glass"
+ * -----------------------------------------------------------------------------
+ * A redesign inspired by Apple's iOS 26 "Liquid Glass" design language:
+ * translucent, layered glass materials that blur and refract the content
+ * behind them, bright specular edge highlights, soft floating shadows, deep
+ * concentric corner radii, and the system accent blue. Adapts automatically to
+ * light and dark appearance.
+ *
+ * Loaded AFTER styles.css, so it overrides the base tokens and restyles the
+ * showcase without changing any markup or class names. Pure CSS: no bundler and
+ * no inline scripts, so it stays within the app's strict CSP.
+ * ========================================================================== */
+
+:root {
+  /* Light appearance (default). */
+  --bg: #eef1f6;
+  --surface: rgba(255, 255, 255, 0.62);
+  --surface-2: rgba(255, 255, 255, 0.42);
+  --border: rgba(255, 255, 255, 0.6);
+  --text: #1b1b1f;
+  --muted: #5b5b66;
+  --accent: #0a84ff;
+  --warn-bg: rgba(255, 214, 10, 0.18);
+  --warn-text: #8a6d00;
+  --radius: 22px;
+
+  /* Liquid Glass material system. */
+  --lg-radius-sm: 14px;
+  --lg-radius-pill: 999px;
+  --lg-blur: saturate(180%) blur(22px);
+  --lg-blur-strong: saturate(200%) blur(34px);
+  /* Bright specular top edge + hairline bottom, over a floating drop shadow. */
+  --lg-edge:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.25),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.06);
+  --lg-shadow: 0 1px 2px rgba(20, 25, 40, 0.06), 0 14px 40px rgba(20, 25, 40, 0.14);
+  --lg-shadow-hover: 0 2px 6px rgba(20, 25, 40, 0.1), 0 26px 70px rgba(20, 25, 40, 0.22);
+  --lg-glow: 0 0 0 4px color-mix(in srgb, var(--accent) 24%, transparent);
+  --lg-tint: color-mix(in srgb, var(--accent) 10%, transparent);
+  --lg-font:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+    "Helvetica Neue", system-ui, sans-serif;
+  color-scheme: light;
+
+  /* Ambient colour wash behind the glass so surfaces have something to refract. */
+  --lg-page:
+    radial-gradient(120% 90% at 12% -10%, rgba(10, 132, 255, 0.22), transparent 60%),
+    radial-gradient(120% 90% at 100% 0%, rgba(191, 90, 242, 0.18), transparent 55%),
+    radial-gradient(120% 120% at 50% 120%, rgba(48, 209, 175, 0.16), transparent 55%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #05060a;
+    --surface: rgba(30, 32, 40, 0.55);
+    --surface-2: rgba(40, 42, 52, 0.5);
+    --border: rgba(255, 255, 255, 0.16);
+    --text: #f4f5f9;
+    --muted: #a2a3ad;
+    --accent: #0a84ff;
+    --warn-bg: rgba(255, 214, 10, 0.14);
+    --warn-text: #ffd60a;
+    --lg-edge:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.4);
+    --lg-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 18px 48px rgba(0, 0, 0, 0.6);
+    --lg-shadow-hover: 0 2px 8px rgba(0, 0, 0, 0.55), 0 30px 80px rgba(0, 0, 0, 0.75);
+    --lg-tint: color-mix(in srgb, var(--accent) 22%, transparent);
+    color-scheme: dark;
+    --lg-page:
+      radial-gradient(120% 90% at 12% -10%, rgba(10, 132, 255, 0.28), transparent 60%),
+      radial-gradient(120% 90% at 100% 0%, rgba(191, 90, 242, 0.22), transparent 55%),
+      radial-gradient(120% 120% at 50% 120%, rgba(48, 209, 175, 0.18), transparent 55%);
+  }
+}
+
+body {
+  font-family: var(--lg-font);
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  background:
+    var(--lg-page),
+    var(--bg) fixed;
+  background-attachment: fixed;
+}
+
+/* --- Header / profile ----------------------------------------------------- */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--surface);
+  -webkit-backdrop-filter: var(--lg-blur-strong);
+  backdrop-filter: var(--lg-blur-strong);
+  border-bottom: 0;
+  box-shadow: var(--lg-edge), 0 8px 30px rgba(20, 25, 40, 0.12);
+}
+
+.profile__avatar {
+  width: 96px;
+  height: 96px;
+  border: 0;
+  box-shadow: var(--lg-edge), var(--lg-shadow);
+}
+
+.profile__name {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-size: clamp(1.6rem, 3.4vw, 2.4rem);
+}
+
+.profile__bio {
+  color: var(--muted);
+  font-size: 1.02rem;
+}
+
+.profile__link {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+/* --- Section title -------------------------------------------------------- */
+
+.section-title {
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 1.1rem;
+}
+
+/* --- Shared glass material ------------------------------------------------ */
+
+.controls__input,
+.controls__select,
+.hide-tags__summary,
+.refresh-btn,
+.auth-controls__btn,
+.view-toggle__group,
+.repo-card,
+.renovate-card,
+.deviation-group {
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+}
+
+/* --- Controls ------------------------------------------------------------- */
+
+.controls__input,
+.controls__select,
+.hide-tags__summary {
+  border-radius: var(--lg-radius-sm);
+  border: 1px solid transparent;
+  background: var(--surface);
+  box-shadow: var(--lg-edge), var(--lg-shadow);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.controls__input:focus,
+.controls__select:focus,
+.hide-tags[open] .hide-tags__summary {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  box-shadow: var(--lg-edge), var(--lg-glow);
+  outline: none;
+}
+
+.hide-tags__menu {
+  border-radius: var(--lg-radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--lg-edge), var(--lg-shadow-hover);
+  -webkit-backdrop-filter: var(--lg-blur-strong);
+  backdrop-filter: var(--lg-blur-strong);
+}
+
+.hide-tags__option:hover {
+  background: var(--lg-tint);
+  border-radius: 8px;
+}
+
+/* --- Toolbar: refresh + segmented view toggle ----------------------------- */
+
+.refresh-btn,
+.auth-controls__btn {
+  border-radius: var(--lg-radius-pill);
+  border: 1px solid transparent;
+  background: var(--surface);
+  box-shadow: var(--lg-edge), var(--lg-shadow);
+  padding: 0.5rem 1rem;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.refresh-btn:hover,
+.auth-controls__btn:hover {
+  background: var(--surface-2);
+  box-shadow: var(--lg-edge), var(--lg-shadow-hover);
+}
+
+.refresh-btn:active,
+.auth-controls__btn:active {
+  transform: scale(0.96);
+}
+
+.auth-controls__btn--primary {
+  background: color-mix(in srgb, var(--accent) 90%, white 0%);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: var(--lg-edge), 0 8px 24px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.view-toggle__group {
+  border-radius: var(--lg-radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  padding: 3px;
+  overflow: visible;
+  box-shadow: var(--lg-edge);
+}
+
+.view-toggle__btn {
+  border-radius: var(--lg-radius-pill);
+  background: transparent;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.view-toggle__btn + .view-toggle__btn {
+  border-left: 0;
+}
+
+.view-toggle__btn[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--lg-edge), var(--lg-shadow);
+}
+
+/* --- Cards ---------------------------------------------------------------- */
+
+.repo-grid {
+  gap: 1.25rem;
+}
+
+.repo-card {
+  position: relative;
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  background: var(--surface);
+  box-shadow: var(--lg-edge), var(--lg-shadow);
+  padding: 1.4rem 1.5rem;
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+}
+
+/* A soft specular sheen that pools toward the top-left, like light catching a
+   pane of glass. */
+.repo-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.35),
+    rgba(255, 255, 255, 0) 42%
+  );
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .repo-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--lg-edge), var(--lg-shadow-hover);
+  }
+}
+
+.repo-card__name {
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.repo-card__name a {
+  color: var(--text);
+}
+
+.repo-card__name a:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.repo-card__desc {
+  color: var(--muted);
+  font-size: 0.98rem;
+}
+
+.topic {
+  background: var(--lg-tint);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--accent);
+  font-weight: 500;
+  border-radius: var(--lg-radius-pill);
+  padding: 0.2rem 0.7rem;
+}
+
+.repo-card__foot {
+  border-top: 1px solid var(--border);
+}
+
+.stat--primary {
+  color: var(--accent);
+}
+
+/* --- Badges & compliance -------------------------------------------------- */
+
+.badge-private,
+.badge-unmanaged,
+.compliance-badge {
+  border-radius: var(--lg-radius-pill);
+  box-shadow: var(--lg-edge);
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+}
+
+/* --- Section nav (Projects / Deviations / Renovate) ----------------------- */
+
+.view-nav {
+  gap: 3px;
+  padding: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--lg-radius-pill);
+  width: fit-content;
+  box-shadow: var(--lg-edge), var(--lg-shadow);
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+}
+
+.view-nav__btn {
+  border: 0;
+  border-radius: var(--lg-radius-pill);
+  color: var(--muted);
+  background: transparent;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.view-nav__btn[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--text);
+  border-color: transparent;
+  box-shadow: var(--lg-edge), var(--lg-shadow);
+}
+
+/* --- Deviations view (present once its PR lands; harmless otherwise) ------- */
+
+.deviation-group {
+  border: 1px solid transparent;
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--lg-edge), var(--lg-shadow);
+}
+
+.deviation-repo,
+.deviation-repo:first-child {
+  border-top-color: var(--border);
+}
+
+/* --- Footer --------------------------------------------------------------- */
+
+.site-footer {
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+}
+
+/* --- Motion / fallbacks --------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .repo-card,
+  .refresh-btn,
+  .auth-controls__btn,
+  .view-toggle__btn,
+  .view-nav__btn {
+    transition: none;
+  }
+}
+
+/* Browsers without backdrop-filter get solid, legible surfaces instead of
+   near-transparent panels. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --surface: #ffffff;
+    --surface-2: #f0f2f7;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface: #1c1e26;
+      --surface-2: #262933;
+    }
+  }
+}
