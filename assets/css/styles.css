@@ -131,6 +131,28 @@ a {
   gap: 0.35rem;
 }
 
+/* Collapsible mobile header ------------------------------------------------ */
+/* On narrow viewports, once the JS adds `.site-header--collapsed`, reduce the
+   header to a slim bar showing only the avatar thumbnail and the owner name. */
+@media (max-width: 640px) {
+  .site-header--collapsed {
+    padding-top: calc(0.55rem + env(safe-area-inset-top));
+    padding-bottom: 0.55rem;
+  }
+
+  .site-header--collapsed .profile__avatar {
+    width: 32px;
+    height: 32px;
+  }
+
+  .site-header--collapsed .profile__bio,
+  .site-header--collapsed .profile__facts,
+  .site-header--collapsed .profile__links,
+  .site-header--collapsed .profile__auth {
+    display: none;
+  }
+}
+
 /* Main */
 .site-main {
   padding: clamp(1rem, 4vw, 2.5rem);

@@ -98,6 +98,32 @@ body {
   font-weight: 500;
 }
 
+/* --- Collapsible mobile header (Apple HIG overrides) ---------------------- */
+/* Smooth the padding collapse and the avatar shrink; respect reduced-motion. */
+@media (max-width: 640px) {
+  .site-header {
+    transition: padding 0.25s ease;
+  }
+
+  .profile__avatar {
+    transition: width 0.25s ease, height 0.25s ease;
+  }
+
+  .site-header--collapsed .profile__avatar {
+    box-shadow: none;
+  }
+}
+
+@media (max-width: 640px) and (prefers-reduced-motion: reduce) {
+  .site-header {
+    transition: none;
+  }
+
+  .profile__avatar {
+    transition: none;
+  }
+}
+
 /* --- Section title -------------------------------------------------------- */
 
 .section-title {

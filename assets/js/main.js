@@ -7,6 +7,7 @@ import { collectDeviations, renderDeviations, renderDeviationControls, filterDev
 import { renderErrorState } from "./ui/states.js";
 import { renderFooter } from "./ui/footer.js";
 import { renderViewToggle } from "./ui/view-toggle.js";
+import { initHeaderCollapse } from "./ui/header-scroll.js";
 
 // Replaced at deploy time: `<12-char-sha>-<YYYYMMDDHHmmss>`.
 const BUILD_ID = "__BUILD_ID__";
@@ -89,6 +90,8 @@ async function main() {
   });
 
   applyView();
+
+  initHeaderCollapse(document.querySelector(".site-header"));
 
   // The set of repositories currently visible: public-only when signed out,
   // public + the signed-in user's own private repos when authenticated.
