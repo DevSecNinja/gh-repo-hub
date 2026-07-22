@@ -59,6 +59,25 @@ The authenticated features layer on top: after the public-first first paint,
 token — loads your private repos, computes compliance client-side, and populates the
 Renovate command-center, all in memory only. There is no backend.
 
+## CLI
+
+The dependency-free Node.js CLI provides the same authenticated repository,
+compliance, and Renovate insights in a terminal. It uses `GH_TOKEN` or
+`GITHUB_TOKEN` when set, otherwise it reuses your existing GitHub CLI
+authentication through `gh auth token`.
+
+```bash
+npm run cli -- --help
+npm run cli                         # all insights
+npm run cli -- compliance           # compliance checks
+npm run cli -- renovate --json      # machine-readable Renovate insights
+npm run cli -- projects --repo DevSecNinja/gh-repo-hub
+```
+
+After installing the package, the equivalent executable is `gh-repo-hub`.
+All GitHub API requests are read-only. Use a token with the read permissions
+listed below; checks without sufficient access are reported as unknown.
+
 ## Local development
 
 ```bash
