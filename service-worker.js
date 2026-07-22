@@ -19,6 +19,7 @@ const APP_SHELL = [
   "./index.html",
   "./manifest.webmanifest",
   "./assets/css/styles.css",
+  "./assets/css/design-apple.css",
   "./assets/js/main.js",
   "./assets/js/snapshot.js",
   "./assets/js/filter-sort.js",
@@ -30,6 +31,8 @@ const APP_SHELL = [
   "./assets/js/ui/icons.js",
   "./assets/js/ui/footer.js",
   "./assets/js/ui/view-toggle.js",
+  "./assets/js/ui/header-scroll.js",
+  "./assets/js/ui/deviations.js",
   "./assets/js/config.js",
   "./assets/js/auth/init.js",
   "./assets/js/auth/session.js",
@@ -56,15 +59,8 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(CACHE_NAME);
-      await Promise.all(
-        APP_SHELL.map(async (url) => {
-          try {
-            const res = await fetch(new Request(url, { cache: "reload" }));
-            if (res.ok) await cache.put(url, res);
-          } catch {
-            /* best-effort precache */
-          }
-        }),
+      await cache.addAll(
+        APP_SHELL.map((url) => new Request(url, { cache: "reload" })),
       );
       await self.skipWaiting();
     })(),

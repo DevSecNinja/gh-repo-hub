@@ -30,6 +30,8 @@ function saveView(view) {
 }
 
 async function main() {
+  registerServiceWorker();
+
   const els = {
     profile: document.getElementById("profile"),
     controls: document.getElementById("controls"),
@@ -325,7 +327,6 @@ async function main() {
     console.error("Failed to load snapshot:", error);
   }
 
-  registerServiceWorker();
 }
 
 function registerServiceWorker() {
@@ -334,16 +335,6 @@ function registerServiceWorker() {
   const register = () => {
     navigator.serviceWorker
       .register(`./service-worker.js?v=${BUILD_ID}`, { updateViaCache: "none" })
-      .then((reg) => {
-        // Reload once a new service worker takes control (new deploy).
-        let refreshing = false;
-        navigator.serviceWorker.addEventListener("controllerchange", () => {
-          if (refreshing) return;
-          refreshing = true;
-          window.location.reload();
-        });
-        reg.update?.();
-      })
       .catch((error) => console.warn("Service worker registration failed:", error));
   };
 
