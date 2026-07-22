@@ -51,7 +51,16 @@ async function main() {
     projectsRefresh: document.getElementById("projects-refresh"),
     renovateRefresh: document.getElementById("renovate-refresh"),
     syncStatus: document.getElementById("sync-status"),
+    loading: document.getElementById("app-loading"),
+    shell: document.querySelectorAll("[data-app-shell]"),
   };
+
+  function revealApp() {
+    if (els.loading) els.loading.hidden = true;
+    els.shell.forEach((element) => {
+      element.hidden = false;
+    });
+  }
 
   if (els.footer) els.footer.innerHTML = renderFooter(BUILD_ID);
 
@@ -313,6 +322,7 @@ async function main() {
     });
 
     rerender();
+    revealApp();
 
     // Wire authenticated features (US1+). Kept in a dynamic import so the
     // public-first first paint above is never blocked by auth code.
@@ -324,6 +334,7 @@ async function main() {
     }
   } catch (error) {
     els.grid.innerHTML = renderErrorState();
+    revealApp();
     console.error("Failed to load snapshot:", error);
   }
 

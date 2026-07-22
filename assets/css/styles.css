@@ -66,6 +66,17 @@ a {
   outline-offset: 2px;
 }
 
+.app-loading {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  color: var(--muted);
+}
+
+.app-loading[hidden] {
+  display: none;
+}
+
 /* Header / profile */
 .site-header {
   /* viewport-fit=cover + black-translucent status bar let the header render

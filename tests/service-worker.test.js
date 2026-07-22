@@ -48,3 +48,27 @@ describe("service worker", () => {
     expect(main).not.toContain("reg.update");
   });
 });
+
+describe("initial render", () => {
+  it("shows a loading state instead of incomplete components", async () => {
+    const html = await source("index.html");
+    expect(html).toContain('id="app-loading"');
+    expect(html.match(/data-app-shell hidden/g)).toHaveLength(3);
+  });
+
+  it("reveals the complete public view before authenticated enrichment", async () => {
+    const main = await source("assets/js/main.js");
+    const publicRender = main.lastIndexOf("rerender();", main.indexOf("// Wire authenticated features"));
+    const reveal = main.indexOf("revealApp();", publicRender);
+    const auth = main.indexOf("// Wire authenticated features");
+
+    expect(publicRender).toBeGreaterThan(-1);
+    expect(reveal).toBeGreaterThan(publicRender);
+    expect(reveal).toBeLessThan(auth);
+  });
+
+  it("reveals the error state when the snapshot cannot load", async () => {
+    const main = await source("assets/js/main.js");
+    expect(main).toMatch(/els\.grid\.innerHTML = renderErrorState\(\);\s+revealApp\(\);/);
+  });
+});
