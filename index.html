@@ -62,11 +62,13 @@
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <header class="site-header">
+    <div id="app-loading" class="app-loading" role="status">Loading projects…</div>
+
+    <header class="site-header" data-app-shell hidden>
       <div id="profile" class="profile-wrap"></div>
     </header>
 
-    <main id="main" class="site-main">
+    <main id="main" class="site-main" data-app-shell hidden>
       <nav id="view-nav" class="view-nav" aria-label="Sections" hidden>
         <button type="button" class="view-nav__btn" data-section="projects" aria-pressed="true">Projects</button>
         <button type="button" class="view-nav__btn" data-section="deviations" aria-pressed="false">Deviations</button>
@@ -110,7 +112,7 @@
       </section>
     </main>
 
-    <footer class="site-footer">
+    <footer class="site-footer" data-app-shell hidden>
       <p id="sync-status" class="sync-status" role="status" aria-live="polite"></p>
       <div id="build-footer"></div>
     </footer>
