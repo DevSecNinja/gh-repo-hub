@@ -13,7 +13,8 @@
     "icons": "node scripts/generate-icons.mjs",
     "build": "npm run snapshot && node scripts/build.mjs",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "cli": "node scripts/cli.mjs"
   },
   "dependencies": {
     "json5": "2.2.3"
@@ -24,5 +25,8 @@
     "axe-core": "4.12.1",
     "jsdom": "29.1.1",
     "vitest": "4.1.10"
+  },
+  "bin": {
+    "gh-repo-hub": "scripts/cli.mjs"
   }
 }
