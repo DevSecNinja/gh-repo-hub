@@ -10,13 +10,18 @@ const cli = path.join(root, "scripts", "cli.mjs");
 const fetchMock = path.join(root, "tests", "fixtures", "cli-fetch-mock.mjs");
 const { GH_TOKEN: _ghToken, GITHUB_TOKEN: _githubToken, ...cleanEnv } = process.env;
 let fakeBin;
+let cacheDir;
 
-function run(args, env = {}) {
+function run(args, env = {}, { cache = false } = {}) {
+  const cliArgs = cache ? args : ["--no-cache", ...args];
   return new Promise((resolve) => {
     execFile(
       process.execPath,
-      ["--import", fetchMock, cli, ...args],
-      { cwd: root, env: { ...cleanEnv, GH_TOKEN: "e2e-token", ...env } },
+      ["--import", fetchMock, cli, ...cliArgs],
+      {
+        cwd: root,
+        env: { ...cleanEnv, GH_TOKEN: "e2e-token", GH_REPO_HUB_CACHE_DIR: cacheDir, ...env },
+      },
       (error, stdout, stderr) => {
         resolve({ code: error?.code ?? 0, stdout, stderr });
       },
@@ -26,6 +31,7 @@ function run(args, env = {}) {
 
 beforeAll(async () => {
   fakeBin = await mkdtemp(path.join(tmpdir(), "gh-repo-hub-e2e-"));
+  cacheDir = await mkdtemp(path.join(tmpdir(), "gh-repo-hub-e2e-cache-"));
   const gh = path.join(fakeBin, "gh");
   await writeFile(gh, "#!/bin/sh\nprintf 'from-gh\\n'\n");
   await chmod(gh, 0o755);
@@ -33,6 +39,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await rm(fakeBin, { recursive: true, force: true });
+  await rm(cacheDir, { recursive: true, force: true });
 });
 
 describe("CLI end-to-end", () => {
@@ -116,10 +123,42 @@ describe("CLI end-to-end", () => {
     expect(result.stderr).toContain(message);
   });
 
+  it("applies website-style hide filters to the projects list", async () => {
+    const visible = await run(["projects"]);
+    expect(visible.stdout).toContain("Projects (1)");
+    expect(visible.stdout).toContain("DevSecNinja/gh-repo-hub");
+
+    const hidden = await run(["projects", "--hide", "private"]);
+    expect(hidden.code).toBe(0);
+    expect(hidden.stdout).toContain("Projects (0)");
+    expect(hidden.stdout).not.toContain("DevSecNinja/gh-repo-hub");
+  });
+
+  it("stays plain text when stdout is not a TTY", async () => {
+    const result = await run(["projects"]);
+    expect(result.stdout).not.toContain("\u001b[");
+  });
+
   it("reports rejected credentials", async () => {
     const result = await run(["projects"], { GH_TOKEN: "bad-token" });
 
     expect(result.code).toBe(1);
     expect(result.stderr).toContain("GitHub rejected the token");
+  });
+
+  it("caches results and notes the cache on reuse", async () => {
+    const isolated = await mkdtemp(path.join(tmpdir(), "gh-repo-hub-e2e-hit-"));
+    try {
+      const first = await run(["compliance"], { GH_REPO_HUB_CACHE_DIR: isolated }, { cache: true });
+      expect(first.code).toBe(0);
+      expect(first.stdout).not.toContain("Showing cached results");
+
+      const second = await run(["compliance"], { GH_REPO_HUB_CACHE_DIR: isolated }, { cache: true });
+      expect(second.code).toBe(0);
+      expect(second.stdout).toContain("Compliance (1)");
+      expect(second.stdout).toMatch(/Showing cached results from .+ \(use --no-cache to refresh\)\./);
+    } finally {
+      await rm(isolated, { recursive: true, force: true });
+    }
   });
 });

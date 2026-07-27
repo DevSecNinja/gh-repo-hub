@@ -1,12 +1,23 @@
 #!/usr/bin/env node
 
 import { execFile } from "node:child_process";
+import { createHash } from "node:crypto";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { createGitHubClient } from "../assets/js/github/client.js";
 import { gatherEvidence, pool } from "../assets/js/github/insights.js";
 import { evaluateRepository } from "../assets/js/compliance/engine.js";
 import { classifyRenovatePR } from "../assets/js/renovate/classify.js";
 import { RENOVATE_BOT_LOGIN } from "../assets/js/config.js";
+import {
+  filterByHiddenTags,
+  filterRepos,
+  HIDE_TAG_VALUES,
+  sortRepos,
+  SORT_KEYS,
+} from "../assets/js/filter-sort.js";
 
 const COMMANDS = new Set(["summary", "projects", "compliance", "renovate"]);
 
@@ -23,18 +34,42 @@ Commands:
 Options:
   --repo OWNER/REPO    Limit insights to one repository
   --include-archived   Include archived repositories
+  --search TEXT        Filter repositories by name, description, topic, language
+  --sort KEY           Sort repositories: ${SORT_KEYS.join(", ")} (default: name)
+  --hide TAG[,TAG...]  Hide repositories by tag (repeatable). Tags:
+                       ${HIDE_TAG_VALUES.join(", ")}
   --json               Emit machine-readable JSON
+  --no-cache           Skip the cache and fetch fresh results
+  --no-color           Disable colored output
   -h, --help           Show this help
 
 Authentication:
-  Uses GH_TOKEN, then GITHUB_TOKEN, then \`gh auth token\`.`;
+  Uses GH_TOKEN, then GITHUB_TOKEN, then \`gh auth token\`.
+
+Filters:
+  --search, --sort, and --hide mirror the website's controls and are applied
+  to cached results, so switching them never triggers a refetch. Example:
+  hide unmanaged and archived repos, most active first:
+    gh-repo-hub --hide unmanaged,archived --sort activity
+
+Caching:
+  Results are cached for 1 hour under ~/.cache/gh-repo-hub (override with
+  GH_REPO_HUB_CACHE_DIR). Pass --no-cache to bypass reading and writing it.
+
+Color:
+  Colored output is used on a TTY; disable with --no-color or NO_COLOR.`;
 
 export function parseArgs(argv) {
   const options = {
     command: "summary",
     repo: null,
     includeArchived: false,
+    search: null,
+    sort: "name",
+    hide: [],
     json: false,
+    noCache: false,
+    noColor: false,
     help: false,
   };
   let commandSeen = false;
@@ -45,12 +80,36 @@ export function parseArgs(argv) {
       options.help = true;
     } else if (arg === "--json") {
       options.json = true;
+    } else if (arg === "--no-cache") {
+      options.noCache = true;
+    } else if (arg === "--no-color") {
+      options.noColor = true;
     } else if (arg === "--include-archived") {
       options.includeArchived = true;
     } else if (arg === "--repo") {
       const value = argv[++index];
       if (!value || value.startsWith("-")) throw new Error("--repo requires OWNER/REPO");
       options.repo = value;
+    } else if (arg === "--search") {
+      const value = argv[++index];
+      if (value === undefined || value.startsWith("-")) throw new Error("--search requires TEXT");
+      options.search = value;
+    } else if (arg === "--sort") {
+      const value = argv[++index];
+      if (!value || value.startsWith("-")) throw new Error("--sort requires KEY");
+      if (!SORT_KEYS.includes(value)) {
+        throw new Error(`--sort must be one of: ${SORT_KEYS.join(", ")}`);
+      }
+      options.sort = value;
+    } else if (arg === "--hide") {
+      const value = argv[++index];
+      if (!value || value.startsWith("-")) throw new Error("--hide requires TAG");
+      for (const tag of value.split(",").map((entry) => entry.trim()).filter(Boolean)) {
+        if (!HIDE_TAG_VALUES.includes(tag)) {
+          throw new Error(`--hide tag must be one of: ${HIDE_TAG_VALUES.join(", ")}`);
+        }
+        if (!options.hide.includes(tag)) options.hide.push(tag);
+      }
     } else if (arg.startsWith("-")) {
       throw new Error(`Unknown option: ${arg}`);
     } else if (!commandSeen && COMMANDS.has(arg)) {
@@ -175,58 +234,198 @@ export async function collectInsights(options, dependencies = {}) {
   };
 }
 
-function projectLines(repositories) {
-  const lines = [`Projects (${repositories.length})`];
-  for (const repo of repositories) {
-    const flags = [repo.visibility, repo.archived ? "archived" : null, repo.isUnmanaged ? "unmanaged" : null]
+const CACHE_TTL_MS = 60 * 60 * 1000;
+
+export function cacheDirectory({ env = process.env, homedir = os.homedir } = {}) {
+  const override = env.GH_REPO_HUB_CACHE_DIR?.trim();
+  return override || path.join(homedir(), ".cache", "gh-repo-hub");
+}
+
+function cacheFileName(options) {
+  const key = JSON.stringify({
+    command: options.command,
+    repo: options.repo,
+    includeArchived: options.includeArchived,
+  });
+  const hash = createHash("sha256").update(key).digest("hex").slice(0, 16);
+  return `insights-${hash}.json`;
+}
+
+export async function readCachedInsights(options, dependencies = {}) {
+  const now = dependencies.now ?? Date.now();
+  const file = path.join(cacheDirectory(dependencies), cacheFileName(options));
+  try {
+    const entry = JSON.parse(await readFile(file, "utf8"));
+    if (typeof entry.cachedAt !== "number" || now - entry.cachedAt > CACHE_TTL_MS) return null;
+    return { insights: entry.insights, cachedAt: entry.cachedAt };
+  } catch {
+    return null;
+  }
+}
+
+export async function writeCachedInsights(options, insights, dependencies = {}) {
+  const now = dependencies.now ?? Date.now();
+  const directory = cacheDirectory(dependencies);
+  await mkdir(directory, { recursive: true });
+  await writeFile(
+    path.join(directory, cacheFileName(options)),
+    `${JSON.stringify({ cachedAt: now, insights }, null, 2)}\n`,
+  );
+}
+
+export async function resolveInsights(options, dependencies = {}) {
+  if (options.noCache) {
+    return { insights: await collectInsights(options, dependencies), cachedAt: null };
+  }
+
+  const cached = await readCachedInsights(options, dependencies);
+  if (cached) return cached;
+
+  const insights = await collectInsights(options, dependencies);
+  try {
+    await writeCachedInsights(options, insights, dependencies);
+  } catch {
+    // Caching is best-effort; a write failure must not break the command.
+  }
+  return { insights, cachedAt: null };
+}
+
+export function shapeInsights(insights, options) {
+  const statusByFullName = {};
+  for (const evaluation of insights.compliance) {
+    statusByFullName[evaluation.repository] = evaluation.status;
+  }
+
+  let repositories = filterRepos(insights.repositories, options.search || "");
+  repositories = filterByHiddenTags(repositories, options.hide || [], statusByFullName);
+  repositories = sortRepos(repositories, options.sort || "name");
+
+  const visible = new Set(repositories.map((repo) => repo.fullName));
+  const complianceByRepo = new Map(
+    insights.compliance.map((evaluation) => [evaluation.repository, evaluation]),
+  );
+  const compliance = repositories
+    .map((repo) => complianceByRepo.get(repo.fullName))
+    .filter(Boolean);
+  const renovate = insights.renovate.filter((pull) => visible.has(pull.repository));
+
+  return { ...insights, repositories, compliance, renovate };
+}
+
+export function createPalette(enabled) {
+  const style = (codes) => (text) => (enabled ? `\u001b[${codes}m${text}\u001b[0m` : String(text));
+  return {
+    enabled,
+    bold: style("1"),
+    dim: style("2"),
+    red: style("31"),
+    green: style("32"),
+    yellow: style("33"),
+    cyan: style("36"),
+    magenta: style("35"),
+    title: style("1;4"),
+    user: style("1;36"),
+  };
+}
+
+function paintVisibility(visibility, palette) {
+  if (visibility === "private") return palette.yellow(visibility);
+  if (visibility === "public") return palette.green(visibility);
+  return visibility;
+}
+
+function paintStatus(status, palette) {
+  switch (status) {
+    case "Compliant":
+      return palette.green(status);
+    case "Deviating":
+      return palette.red(status);
+    case "Warning":
+      return palette.yellow(status);
+    case "Unmanaged":
+    case "Unknown":
+      return palette.dim(status);
+    default:
+      return status;
+  }
+}
+
+function paintResult(status, palette) {
+  const label = status.toUpperCase();
+  if (status === "fail") return palette.red(label);
+  if (status === "warn") return palette.yellow(label);
+  if (status === "pass") return palette.green(label);
+  return palette.dim(label);
+}
+
+function projectLines(repositories, c) {
+  const lines = [c.title(`Projects (${repositories.length})`)];
+  repositories.forEach((repo, index) => {
+    if (index > 0) lines.push("");
+    const flags = [
+      paintVisibility(repo.visibility, c),
+      repo.archived ? c.dim("archived") : null,
+      repo.isUnmanaged ? c.magenta("unmanaged") : null,
+    ]
       .filter(Boolean)
       .join(", ");
-    lines.push(`  ${repo.fullName} [${flags}]${repo.description ? ` — ${repo.description}` : ""}`);
-  }
+    const description = repo.description ? c.dim(` — ${repo.description}`) : "";
+    lines.push(`  ${c.bold(repo.fullName)} [${flags}]${description}`);
+  });
   return lines;
 }
 
-function complianceLines(evaluations) {
-  const lines = [`Compliance (${evaluations.length})`];
+function complianceLines(evaluations, c) {
+  const lines = [c.title(`Compliance (${evaluations.length})`)];
   for (const evaluation of evaluations) {
-    lines.push(`  [${evaluation.status}] ${evaluation.repository}`);
+    lines.push(`  [${paintStatus(evaluation.status, c)}] ${c.bold(evaluation.repository)}`);
     for (const result of evaluation.results.filter((item) => item.status !== "pass")) {
-      lines.push(`    ${result.status.toUpperCase()} ${result.checkId}${result.detail ? ` — ${result.detail}` : ""}`);
+      const detail = result.detail ? c.dim(` — ${result.detail}`) : "";
+      lines.push(`    ${paintResult(result.status, c)} ${result.checkId}${detail}`);
     }
-    if (evaluation.error) lines.push(`    UNKNOWN — ${evaluation.error}`);
+    if (evaluation.error) lines.push(`    ${c.dim("UNKNOWN")} — ${evaluation.error}`);
   }
   return lines;
 }
 
-function renovateLines(pulls) {
+function renovateLines(pulls, c) {
   const needsAction = pulls.filter((pull) => pull.needsAction).length;
-  const lines = [`Renovate (${pulls.length} open, ${needsAction} need action)`];
+  const lines = [c.title(`Renovate (${pulls.length} open, ${needsAction} need action)`)];
   for (const pull of pulls) {
     const flags = [
-      pull.needsAction ? "needs action" : null,
-      pull.isAutomerge ? "automerge" : "manual",
-      `${pull.ageDays}d`,
+      pull.needsAction ? c.red("needs action") : null,
+      pull.isAutomerge ? c.cyan("automerge") : c.dim("manual"),
+      c.dim(`${pull.ageDays}d`),
     ].filter(Boolean);
-    lines.push(`  ${pull.repository}#${pull.number} [${flags.join(", ")}] — ${pull.title}`);
+    lines.push(`  ${c.bold(`${pull.repository}#${pull.number}`)} [${flags.join(", ")}] — ${pull.title}`);
   }
   return lines;
 }
 
-export function formatInsights(insights, options) {
+export function formatInsights(insights, options, palette = createPalette(false)) {
   if (options.json) return `${JSON.stringify(insights, null, 2)}\n`;
 
-  const lines = [`Authenticated as @${insights.user}`];
-  if (insights.incomplete) lines.push("Warning: GitHub returned an incomplete repository list.");
+  const lines = [`Authenticated as ${palette.user(`@${insights.user}`)}`];
+  if (insights.incomplete) {
+    lines.push(palette.yellow("Warning: GitHub returned an incomplete repository list."));
+  }
   if (options.command === "summary" || options.command === "projects") {
-    lines.push("", ...projectLines(insights.repositories));
+    lines.push("", ...projectLines(insights.repositories, palette));
   }
   if (options.command === "summary" || options.command === "compliance") {
-    lines.push("", ...complianceLines(insights.compliance));
+    lines.push("", ...complianceLines(insights.compliance, palette));
   }
   if (options.command === "summary" || options.command === "renovate") {
-    lines.push("", ...renovateLines(insights.renovate));
+    lines.push("", ...renovateLines(insights.renovate, palette));
   }
   return `${lines.join("\n")}\n`;
+}
+
+function shouldUseColor(options, stream, env) {
+  if (options.noColor || options.json) return false;
+  if (env.NO_COLOR !== undefined) return false;
+  if (env.FORCE_COLOR) return true;
+  return Boolean(stream && stream.isTTY);
 }
 
 export async function runCli(argv, dependencies = {}) {
@@ -238,8 +437,16 @@ export async function runCli(argv, dependencies = {}) {
       stdout.write(`${HELP}\n`);
       return 0;
     }
-    const insights = await collectInsights(options, dependencies);
-    stdout.write(formatInsights(insights, options));
+    const { insights, cachedAt } = await resolveInsights(options, dependencies);
+    const env = dependencies.env || process.env;
+    const palette = createPalette(shouldUseColor(options, stdout, env));
+    stdout.write(formatInsights(shapeInsights(insights, options), options, palette));
+    if (cachedAt !== null) {
+      const timestamp = new Date(cachedAt).toISOString();
+      const notice = `Showing cached results from ${timestamp} (use --no-cache to refresh).\n`;
+      if (options.json) stderr.write(notice);
+      else stdout.write(palette.dim(notice));
+    }
     return 0;
   } catch (error) {
     stderr.write(`gh-repo-hub: ${error instanceof Error ? error.message : String(error)}\n`);
