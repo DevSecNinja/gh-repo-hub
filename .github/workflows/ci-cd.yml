@@ -32,7 +32,7 @@ jobs:
       security-events: write
     with:
       # renovate: datasource=github-releases depName=jdx/mise
-      mise-version: "2026.7.7"
+      mise-version: "2026.7.12"
       # This private repo has no GitHub Advanced Security, so disable the
       # SARIF-uploading security linters (they require code scanning upload).
       lint-checkov: false
