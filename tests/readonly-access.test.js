@@ -33,6 +33,7 @@ describe("read-only GitHub client (SC-206)", () => {
     await client.getFileContent("o", "r", "renovate.json5");
     await client.listWorkflows("o", "r");
     await client.getLatestWorkflowRun("o", "r", "config-sync.yml");
+    await client.getLatestWorkflowRunDetails("o", "r", 123);
     await client.listIssues("o", "r");
     await client.getBranchProtection("o", "r", "main");
     await client.getDependabotAlerts("o", "r");

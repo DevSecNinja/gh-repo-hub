@@ -50,6 +50,9 @@ async function main() {
     deviationsRefresh: document.getElementById("deviations-refresh"),
     projectsRefresh: document.getElementById("projects-refresh"),
     renovateRefresh: document.getElementById("renovate-refresh"),
+    workflowsSection: document.getElementById("workflows-section"),
+    workflowsCenter: document.getElementById("workflows-center"),
+    workflowsRefresh: document.getElementById("workflows-refresh"),
     syncStatus: document.getElementById("sync-status"),
     loading: document.getElementById("app-loading"),
     shell: document.querySelectorAll("[data-app-shell]"),
@@ -148,10 +151,12 @@ async function main() {
   function showSection(section) {
     const isRenovate = section === "renovate";
     const isDeviations = section === "deviations";
-    const isProjects = !isRenovate && !isDeviations;
+    const isWorkflows = section === "workflows";
+    const isProjects = !isRenovate && !isDeviations && !isWorkflows;
     if (els.projectsSection) els.projectsSection.hidden = !isProjects;
     if (els.deviationsSection) els.deviationsSection.hidden = !isDeviations;
     if (els.renovateSection) els.renovateSection.hidden = !isRenovate;
+    if (els.workflowsSection) els.workflowsSection.hidden = !isWorkflows;
     if (isDeviations) renderDeviationsView();
     els.viewNav?.querySelectorAll("[data-section]").forEach((btn) => {
       btn.setAttribute("aria-pressed", String(btn.dataset.section === section));
@@ -180,6 +185,7 @@ async function main() {
         state.complianceStatusByFullName = {};
         if (els.renovateCenter) els.renovateCenter.innerHTML = "";
         if (els.deviationsCenter) els.deviationsCenter.innerHTML = "";
+        if (els.workflowsCenter) els.workflowsCenter.innerHTML = "";
         showSection("projects");
       }
       if (els.viewNav) els.viewNav.hidden = !authenticated;
@@ -197,6 +203,9 @@ async function main() {
     },
     renderRenovate(html) {
       if (els.renovateCenter) els.renovateCenter.innerHTML = html || "";
+    },
+    renderWorkflows(html) {
+      if (els.workflowsCenter) els.workflowsCenter.innerHTML = html || "";
     },
     setStatus(text) {
       if (els.syncStatus) els.syncStatus.textContent = text || "";
@@ -248,6 +257,7 @@ async function main() {
       app.setStatus("Sign in to load Renovate PRs.");
       return;
     }
+
     await withBusy(els.renovateRefresh, async () => {
       app.setStatus("Refreshing Renovate PRs…");
       try {
@@ -260,9 +270,27 @@ async function main() {
     });
   }
 
+  async function refreshWorkflows() {
+    if (!state.authenticated || typeof app.reloadWorkflows !== "function") {
+      app.setStatus("Sign in to load workflows.");
+      return;
+    }
+    await withBusy(els.workflowsRefresh, async () => {
+      app.setStatus("Refreshing workflows…");
+      try {
+        await app.reloadWorkflows();
+        app.setStatus(`Workflows updated · ${nowLabel()}`);
+      } catch (error) {
+        console.warn("Failed to refresh workflows:", error);
+        app.setStatus("Couldn't refresh workflows. Please try again.");
+      }
+    });
+  }
+
   els.projectsRefresh?.addEventListener("click", refreshProjects);
   els.deviationsRefresh?.addEventListener("click", refreshProjects);
   els.renovateRefresh?.addEventListener("click", refreshRenovate);
+  els.workflowsRefresh?.addEventListener("click", refreshWorkflows);
 
   try {
     const snapshot = await loadSnapshot();

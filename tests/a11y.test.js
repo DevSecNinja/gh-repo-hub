@@ -10,6 +10,7 @@ import { renderAuthControls } from "../assets/js/ui/auth-controls.js";
 import { renderTokenEntry } from "../assets/js/ui/token-entry.js";
 import { renderComplianceBadge } from "../assets/js/ui/compliance-badge.js";
 import { renderRenovateCenter, classifyAll } from "../assets/js/ui/renovate-center.js";
+import { renderWorkflows } from "../assets/js/ui/workflows.js";
 
 const profile = {
   login: "DevSecNinja",
@@ -145,6 +146,7 @@ describe("accessibility — authenticated UI", () => {
         <div id="token-entry"></div>
         <section id="repo-grid" aria-label="Projects"></section>
         <section id="renovate-center" class="renovate-center"></section>
+        <section id="workflows-center" class="workflows-center"></section>
       </main>`;
     document.getElementById("auth-controls").innerHTML = renderAuthControls({
       authenticated: true,
@@ -157,6 +159,24 @@ describe("accessibility — authenticated UI", () => {
     document.getElementById("renovate-center").innerHTML = renderRenovateCenter(prs, {
       filter: "all",
     });
+    document.getElementById("workflows-center").innerHTML = renderWorkflows([
+      {
+        repoFullName: "DevSecNinja/alpha",
+        name: "CI",
+        path: ".github/workflows/ci.yml",
+        url: "https://github.com/DevSecNinja/alpha/actions/workflows/ci.yml",
+        state: "active",
+        triggers: ["push", "workflow_dispatch"],
+        schedules: [],
+        latestRun: {
+          event: "push",
+          status: "completed",
+          conclusion: "success",
+          createdAt: "2026-07-10T00:00:00Z",
+          url: "https://github.com/DevSecNinja/alpha/actions/runs/1",
+        },
+      },
+    ]);
   }
 
   it("has no axe violations across auth control, token entry, compliance badge, and Renovate center", async () => {

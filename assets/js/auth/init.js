@@ -14,6 +14,8 @@ import { evaluateRepository } from "../compliance/engine.js";
 import { renderAuthControls } from "../ui/auth-controls.js";
 import { renderTokenEntry } from "../ui/token-entry.js";
 import { classifyAll, renderRenovateCenter } from "../ui/renovate-center.js";
+import { decodeContent } from "../compliance/evidence.js";
+import { parseWorkflowTriggers, renderWorkflows } from "../ui/workflows.js";
 import { RENOVATE_BOT_LOGIN } from "../config.js";
 
 async function loadCompliance(app, client, repos) {
@@ -56,11 +58,64 @@ async function loadRenovate(app, client, repos) {
         createdAt: pr.created_at,
       });
     }
+
   });
 
   // Keep the active status/repo filters across reloads; only swap the data.
   app._renovate.classified = classifyAll(prs);
   renderRenovateView(app);
+}
+
+function renderWorkflowsView(app, options = {}) {
+  app.renderWorkflows(
+    renderWorkflows(app._workflows.items, {
+      filter: app._workflows.filter,
+      authenticated: app.state.authenticated,
+      ...options,
+    }),
+  );
+}
+
+async function loadWorkflows(app, client, repos) {
+  app._workflows.items = [];
+  renderWorkflowsView(app, { loading: true });
+  const collected = [];
+  await pool(repos, 4, async (repo) => {
+    const [owner, name] = repo.fullName.split("/");
+    const workflows = await client.listWorkflows(owner, name);
+    const enriched = await pool(workflows, 3, async (workflow) => {
+      const [content, latestRun] = await Promise.all([
+        client.getFileContent(owner, name, workflow.path),
+        client.getLatestWorkflowRunDetails(owner, name, workflow.id),
+      ]);
+      const parsed = parseWorkflowTriggers(decodeContent(content));
+      return {
+        repoFullName: repo.fullName,
+        id: workflow.id,
+        name: workflow.name || workflow.path.split("/").pop(),
+        path: workflow.path,
+        url: workflow.html_url || `https://github.com/${repo.fullName}/actions`,
+        state: workflow.state || "unknown",
+        createdAt: workflow.created_at || null,
+        updatedAt: workflow.updated_at || null,
+        triggers: parsed.triggers,
+        schedules: parsed.schedules,
+        latestRun: latestRun
+          ? {
+              event: latestRun.event || null,
+              status: latestRun.status || null,
+              conclusion: latestRun.conclusion || null,
+              createdAt: latestRun.created_at || null,
+              runStartedAt: latestRun.run_started_at || null,
+              url: latestRun.html_url || workflow.html_url,
+            }
+          : null,
+      };
+    });
+    collected.push(...enriched);
+  });
+  app._workflows.items = collected;
+  renderWorkflowsView(app);
 }
 
 /** Load everything gated behind an authenticated session. */
@@ -90,12 +145,15 @@ async function loadAuthenticated(app, token) {
   app.reloadAuthenticated = () => loadAuthenticated(app, token);
   app.reloadRenovate = () =>
     loadRenovate(app, createGitHubClient({ token }), [...app.state.publicRepos, ...app.state.privateRepos]);
+  app.reloadWorkflows = () =>
+    loadWorkflows(app, createGitHubClient({ token }), [...app.state.publicRepos, ...app.state.privateRepos]);
 
   // Background enrichment — the repo grid is already visible; badges/PRs fill in.
-  app.setStatus?.("Evaluating compliance & Renovate PRs…");
+  app.setStatus?.("Evaluating compliance, Renovate PRs & workflows…");
   Promise.all([
     loadCompliance(app, client, ownedVisible).catch(() => {}),
     loadRenovate(app, client, visible).catch(() => {}),
+    loadWorkflows(app, client, visible).catch(() => {}),
   ]).then(() => {
     const when = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     app.setStatus?.(`Synced · ${when}`);
@@ -127,6 +185,7 @@ export async function initAuth(app) {
   // Renovate command-center view state persists across live reloads so the
   // active status/repo filters survive a refresh (US2).
   if (!app._renovate) app._renovate = { classified: [], filter: "all", repo: null };
+  if (!app._workflows) app._workflows = { items: [], filter: "all" };
 
   // Attach the Renovate filter/repo click handling once — the list HTML is
   // re-rendered on every filter change and refresh, but this delegated listener
@@ -145,6 +204,13 @@ export async function initAuth(app) {
       app._renovate.repo = app._renovate.repo === next ? null : next;
       renderRenovateView(app);
     }
+  });
+
+  app.els.workflowsCenter?.addEventListener("click", (e) => {
+    const button = e.target.closest("[data-workflow-filter]");
+    if (!button) return;
+    app._workflows.filter = button.dataset.workflowFilter;
+    renderWorkflowsView(app);
   });
 
   function renderControls(extra = {}) {
@@ -213,7 +279,9 @@ export async function initAuth(app) {
     // Drop live-sync capability and Renovate state on sign-out/expiry.
     app.reloadAuthenticated = undefined;
     app.reloadRenovate = undefined;
+    app.reloadWorkflows = undefined;
     app._renovate = { classified: [], filter: "all", repo: null };
+    app._workflows = { items: [], filter: "all" };
     app.setStatus?.("");
     renderControls();
   });

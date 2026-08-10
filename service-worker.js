@@ -33,6 +33,7 @@ const APP_SHELL = [
   "./assets/js/ui/view-toggle.js",
   "./assets/js/ui/header-scroll.js",
   "./assets/js/ui/deviations.js",
+  "./assets/js/ui/workflows.js",
   "./assets/js/config.js",
   "./assets/js/auth/init.js",
   "./assets/js/auth/session.js",
