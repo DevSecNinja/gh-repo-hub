@@ -73,6 +73,7 @@
         <button type="button" class="view-nav__btn" data-section="projects" aria-pressed="true">Projects</button>
         <button type="button" class="view-nav__btn" data-section="deviations" aria-pressed="false">Deviations</button>
         <button type="button" class="view-nav__btn" data-section="renovate" aria-pressed="false">Renovate PRs</button>
+        <button type="button" class="view-nav__btn" data-section="workflows" aria-pressed="false">Workflows</button>
       </nav>
 
       <section id="projects-section" aria-labelledby="projects-title">
@@ -109,6 +110,16 @@
           </button>
         </div>
         <div id="renovate-center" class="renovate-center"></div>
+      </section>
+
+      <section id="workflows-section" aria-labelledby="workflows-title" hidden>
+        <div class="section-head">
+          <h2 id="workflows-title" class="section-title">Workflows</h2>
+          <button type="button" id="workflows-refresh" class="refresh-btn" title="Refresh workflows">
+            <span class="refresh-btn__icon" aria-hidden="true">↻</span><span>Refresh</span>
+          </button>
+        </div>
+        <div id="workflows-center" class="workflows-center"></div>
       </section>
     </main>
 

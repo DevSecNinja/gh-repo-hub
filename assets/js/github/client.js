@@ -161,18 +161,33 @@ export function createGitHubClient({ token, fetchImpl = fetch, apiBase = GITHUB_
 
     /** Actions workflows list, or [] on failure. */
     async listWorkflows(owner, repo) {
-      const result = await get(`/repos/${owner}/${repo}/actions/workflows`);
-      return result.ok && result.data ? result.data.workflows || [] : [];
+      const workflows = [];
+      let page = 1;
+      while (true) {
+        const result = await get(`/repos/${owner}/${repo}/actions/workflows`, {
+          params: { per_page: 100, page },
+        });
+        if (!result.ok || !Array.isArray(result.data?.workflows)) break;
+        workflows.push(...result.data.workflows);
+        if (result.data.workflows.length < 100) break;
+        page += 1;
+      }
+      return workflows;
     },
 
     /** ISO datetime of the latest run of a workflow file, or null. */
     async getLatestWorkflowRun(owner, repo, workflowFile) {
+      const run = await client.getLatestWorkflowRunDetails(owner, repo, workflowFile);
+      return run?.created_at ?? null;
+    },
+
+    /** Latest run of a workflow ID/file, including event and result, or null. */
+    async getLatestWorkflowRunDetails(owner, repo, workflow) {
       const result = await get(
-        `/repos/${owner}/${repo}/actions/workflows/${encodeURIComponent(workflowFile)}/runs`,
+        `/repos/${owner}/${repo}/actions/workflows/${encodeURIComponent(workflow)}/runs`,
         { params: { per_page: 1 } },
       );
-      const run = result.ok ? result.data?.workflow_runs?.[0] : null;
-      return run?.created_at ?? null;
+      return result.ok ? result.data?.workflow_runs?.[0] ?? null : null;
     },
 
     /** Open issues (used to detect the Renovate Dependency Dashboard), or []. */

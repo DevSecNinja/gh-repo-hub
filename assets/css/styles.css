@@ -1126,6 +1126,167 @@ a {
   outline-offset: 2px;
 }
 
+/* GitHub Actions workflows */
+.workflows-center {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.workflow-filters {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+.workflow-filter {
+  font: inherit;
+  cursor: pointer;
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.3rem 0.85rem;
+}
+
+.workflow-filter[aria-pressed="true"] {
+  background: var(--surface-2);
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.workflows__summary {
+  margin: 0 0 1rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.workflow-repos {
+  display: grid;
+  gap: 1rem;
+}
+
+.workflow-repo {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.workflow-repo__title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  background: var(--surface-2);
+  font-size: 0.95rem;
+}
+
+.workflow-repo__title span {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.workflow-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.workflow-card {
+  padding: 0.85rem 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.workflow-card:first-child {
+  border-top: 0;
+}
+
+.workflow-card--disabled {
+  opacity: 0.78;
+}
+
+.workflow-card__head,
+.workflow-card__run,
+.workflow-card__details {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.workflow-card__head {
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.workflow-card__name {
+  display: block;
+  color: var(--text);
+  font-weight: 650;
+}
+
+.workflow-card__path {
+  display: block;
+  color: var(--muted);
+  font: 0.72rem ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.workflow-state,
+.workflow-tag,
+.workflow-run-status {
+  border-radius: 999px;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+
+.workflow-state {
+  font-weight: 650;
+}
+
+.workflow-state--enabled {
+  color: #3fb950;
+  background: #12261a;
+}
+
+.workflow-state--disabled,
+.workflow-run-status--failed {
+  color: #f85149;
+  background: #32191b;
+}
+
+.workflow-card__details {
+  margin-top: 0.55rem;
+}
+
+.workflow-tag,
+.workflow-run-status--ok {
+  color: var(--muted);
+  background: var(--surface-2);
+}
+
+.workflow-cron {
+  color: var(--warn-text);
+  background: var(--warn-bg);
+  border-radius: 5px;
+  padding: 0.08rem 0.4rem;
+  font-size: 0.72rem;
+}
+
+.workflow-card__run {
+  margin-top: 0.55rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.workflow-last-run {
+  color: var(--muted);
+}
+
 /* ---------------------------------------------------------------------------
  * Deviations view — compliance failures rolled up per deviation type so many
  * repos with the same problem can be tackled together.
