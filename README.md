@@ -122,6 +122,7 @@ scopes**:
 |-----------------------|--------|----------|
 | Metadata | Read-only | Repo list, names, topics, visibility, homepage |
 | Contents | Read-only | Compliance file-presence checks |
+| Actions | Read-only | Workflow inventory and latest-run status |
 | Pull requests | Read-only | Renovate PR command-center |
 | Administration | Read-only | Branch-protection check |
 | Dependabot alerts | Read-only | Security-alerts check |
@@ -130,7 +131,8 @@ scopes**:
 Paste the token into the app's sign-in control. It is stored only in your browser's
 `localStorage` and sent only to `api.github.com`. Revoke it any time on GitHub;
 the app treats a rejected token as "sign in again". Checks whose permission you omit
-degrade to *unknown* rather than failing.
+degrade to *unknown* rather than failing. If Actions access is omitted, Workflows shows
+a retryable unavailable state instead of crashing.
 
 ## Spec-driven workflow
 

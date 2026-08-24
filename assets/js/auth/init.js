@@ -15,8 +15,9 @@ import { renderAuthControls } from "../ui/auth-controls.js";
 import { renderTokenEntry } from "../ui/token-entry.js";
 import { classifyAll, renderRenovateCenter } from "../ui/renovate-center.js";
 import { RENOVATE_BOT_LOGIN } from "../config.js";
+import { gatherWorkflowInventory } from "../github/workflows.js";
 
-async function loadCompliance(app, client, repos) {
+async function loadCompliance(app, client, repos, isCurrent = () => true) {
   const context = { authenticated: true };
   const map = {};
   const statusMap = {};
@@ -31,7 +32,7 @@ async function loadCompliance(app, client, repos) {
       /* a single repo failing must not break the rest */
     }
   });
-  app.setComplianceBadges(map, statusMap);
+  if (isCurrent()) app.setComplianceBadges(map, statusMap);
 }
 
 /** Re-render the Renovate command-center from the current view state. */
@@ -40,7 +41,7 @@ function renderRenovateView(app) {
   app.renderRenovate(renderRenovateCenter(classified, { filter, repo }));
 }
 
-async function loadRenovate(app, client, repos) {
+async function loadRenovate(app, client, repos, isCurrent = () => true) {
   const prs = [];
   await pool(repos, 4, async (repo) => {
     const [owner, name] = repo.fullName.split("/");
@@ -59,17 +60,52 @@ async function loadRenovate(app, client, repos) {
   });
 
   // Keep the active status/repo filters across reloads; only swap the data.
-  app._renovate.classified = classifyAll(prs);
-  renderRenovateView(app);
+  if (isCurrent()) {
+    app._renovate.classified = classifyAll(prs);
+    renderRenovateView(app);
+  }
+}
+
+export async function loadWorkflows(app, client, repos, { refreshedAt = null } = {}) {
+  const generation = (app._workflowLoadGeneration || 0) + 1;
+  app._workflowLoadGeneration = generation;
+  app.setWorkflowsLoading?.(true);
+  try {
+    const inventory = await gatherWorkflowInventory(client, repos);
+    // A sign-out, account switch, or newer refresh can happen while reads are in
+    // flight. Only the newest request for the current authenticated session may
+    // replace the in-memory inventory.
+    if (app.state.authenticated && app._workflowLoadGeneration === generation) {
+      app.setWorkflows?.(inventory, { refreshedAt });
+    }
+    return inventory;
+  } catch (error) {
+    if (app.state.authenticated && app._workflowLoadGeneration === generation) {
+      app.setWorkflows?.({ groups: [], incomplete: true, unavailable: true });
+    }
+    throw error;
+  }
 }
 
 /** Load everything gated behind an authenticated session. */
 async function loadAuthenticated(app, token) {
-  const client = createGitHubClient({ token });
+  const generation = (app._authLoadGeneration || 0) + 1;
+  app._authLoadGeneration = generation;
   app.setAuthenticated(true);
+  const isCurrent = () =>
+    app.state.authenticated && app._authLoadGeneration === generation;
+  const authenticatedClient = () =>
+    createGitHubClient({
+      token,
+      onUnauthorized: () => {
+        if (isCurrent()) clearSession();
+      },
+    });
+  const client = authenticatedClient();
 
   app.setStatus?.("Syncing your repositories…");
   const { repositories } = await client.listOwnerRepositories();
+  if (!isCurrent()) return;
   const privateRepos = repositories.filter((r) => r.visibility === "private");
   app.setPrivateRepos(privateRepos);
 
@@ -87,18 +123,39 @@ async function loadAuthenticated(app, token) {
 
   // Expose targeted reloads so the Projects/Renovate refresh buttons can re-run
   // live sync without a full page reload (US2).
-  app.reloadAuthenticated = () => loadAuthenticated(app, token);
+  app.reloadAuthenticated = () => {
+    if (isCurrent()) return loadAuthenticated(app, token);
+  };
   app.reloadRenovate = () =>
-    loadRenovate(app, createGitHubClient({ token }), [...app.state.publicRepos, ...app.state.privateRepos]);
+    isCurrent()
+      ? loadRenovate(
+          app,
+          authenticatedClient(),
+          [...app.state.publicRepos, ...app.state.privateRepos],
+          isCurrent,
+        )
+      : undefined;
+  app.reloadWorkflows = () =>
+    isCurrent()
+      ? loadWorkflows(
+          app,
+          authenticatedClient(),
+          [...app.state.publicRepos, ...app.state.privateRepos],
+          { refreshedAt: new Date().toISOString() },
+        )
+      : undefined;
 
   // Background enrichment — the repo grid is already visible; badges/PRs fill in.
-  app.setStatus?.("Evaluating compliance & Renovate PRs…");
+  app.setStatus?.("Evaluating compliance, Renovate PRs & workflows…");
   Promise.all([
-    loadCompliance(app, client, ownedVisible).catch(() => {}),
-    loadRenovate(app, client, visible).catch(() => {}),
+    loadCompliance(app, client, ownedVisible, isCurrent).catch(() => {}),
+    loadRenovate(app, client, visible, isCurrent).catch(() => {}),
+    loadWorkflows(app, client, visible).catch(() => {}),
   ]).then(() => {
-    const when = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    app.setStatus?.(`Synced · ${when}`);
+    if (isCurrent()) {
+      const when = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      app.setStatus?.(`Synced · ${when}`);
+    }
   });
 }
 
@@ -209,10 +266,13 @@ export async function initAuth(app) {
   });
 
   onSignOut(() => {
+    app._authLoadGeneration = (app._authLoadGeneration || 0) + 1;
+    app._workflowLoadGeneration = (app._workflowLoadGeneration || 0) + 1;
     app.setAuthenticated(false);
     // Drop live-sync capability and Renovate state on sign-out/expiry.
     app.reloadAuthenticated = undefined;
     app.reloadRenovate = undefined;
+    app.reloadWorkflows = undefined;
     app._renovate = { classified: [], filter: "all", repo: null };
     app.setStatus?.("");
     renderControls();

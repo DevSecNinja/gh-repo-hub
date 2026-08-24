@@ -16,5 +16,15 @@ export const RENOVATE_BOT_LOGIN = "renovate[bot]";
 /** "Needs action" boundary for open Renovate PRs: strictly more than 7 days. */
 export const RENOVATE_NEEDS_ACTION_HOURS = 168;
 
+/** Completed workflow conclusions surfaced by the "Latest failed" filter. */
+export const WORKFLOW_FAILED_CONCLUSIONS = Object.freeze([
+  "failure",
+  "cancelled",
+  "timed_out",
+  "stale",
+  "startup_failure",
+  "action_required",
+]);
+
 /** Where to create the fine-grained, read-only PAT (shown in the token-entry UI). */
 export const PAT_CREATE_URL = "https://github.com/settings/personal-access-tokens/new";

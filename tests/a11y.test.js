@@ -10,6 +10,10 @@ import { renderAuthControls } from "../assets/js/ui/auth-controls.js";
 import { renderTokenEntry } from "../assets/js/ui/token-entry.js";
 import { renderComplianceBadge } from "../assets/js/ui/compliance-badge.js";
 import { renderRenovateCenter, classifyAll } from "../assets/js/ui/renovate-center.js";
+import {
+  renderWorkflowFilters,
+  renderWorkflowsCenter,
+} from "../assets/js/ui/workflows-center.js";
 
 const profile = {
   login: "DevSecNinja",
@@ -181,5 +185,84 @@ describe("accessibility — authenticated UI", () => {
     const buttons = document.querySelectorAll("[data-renovate-filter]");
     expect(buttons.length).toBe(4);
     buttons.forEach((btn) => expect(btn.getAttribute("aria-pressed")).toMatch(/true|false/));
+  });
+});
+
+describe("accessibility — workflows", () => {
+  const workflowGroups = [
+    {
+      repoFullName: "DevSecNinja/alpha",
+      visibility: "private",
+      actionsUrl: "https://github.com/DevSecNinja/alpha/actions",
+      workflows: [
+        {
+          id: 1,
+          repoFullName: "DevSecNinja/alpha",
+          name: "CI",
+          path: ".github/workflows/ci-cd.yml",
+          url: "https://github.com/DevSecNinja/alpha/actions/workflows/ci-cd.yml",
+          state: "active",
+          isEnabled: true,
+          fileAvailable: true,
+          triggers: ["push", "schedule"],
+          schedules: ["0 3 * * *"],
+          triggersReadable: true,
+          isScheduled: true,
+          latestRun: {
+            available: true,
+            run: {
+              event: "push",
+              status: "completed",
+              conclusion: "success",
+              startedAt: "2026-08-18T07:30:00Z",
+              url: "https://github.com/DevSecNinja/alpha/actions/runs/1",
+              isLatestFailed: false,
+            },
+          },
+        },
+      ],
+    },
+  ];
+
+  function mountWorkflows(options = {}, groups = workflowGroups) {
+    document.documentElement.lang = "en";
+    document.body.innerHTML = `
+      <main id="main">
+        <nav class="view-nav" aria-label="Sections">
+          <button type="button" class="view-nav__btn" aria-pressed="false">Projects</button>
+          <button type="button" class="view-nav__btn" aria-pressed="true">Workflows</button>
+        </nav>
+        <section id="workflows-section" aria-labelledby="workflows-title">
+          <div class="section-head">
+            <h2 id="workflows-title">Workflows</h2>
+            <button type="button" id="workflows-refresh" class="refresh-btn">
+              <span aria-hidden="true">↻</span><span>Refresh</span>
+            </button>
+          </div>
+          <div id="workflows-filters">${renderWorkflowFilters(groups, options.filter)}</div>
+          <div id="workflows-center" aria-live="polite">
+            ${renderWorkflowsCenter(groups, options)}
+          </div>
+        </section>
+      </main>`;
+  }
+
+  it.each([
+    ["inventory", {}, workflowGroups],
+    ["loading", { loading: true }, []],
+    ["empty", {}, []],
+    ["partial", { incomplete: true }, workflowGroups],
+    ["complete failure", { unavailable: true }, []],
+  ])("has no serious or critical axe violations in the %s state", async (_name, options, groups) => {
+    mountWorkflows(options, groups);
+    const results = await axe.run(document.body, {
+      resultTypes: ["violations"],
+      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] },
+      rules: { "color-contrast": { enabled: false } },
+    });
+    const serious = results.violations.filter(
+      (violation) => violation.impact === "serious" || violation.impact === "critical",
+    );
+    expect(serious).toEqual([]);
   });
 });
