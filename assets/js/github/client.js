@@ -41,8 +41,23 @@ function buildUrl(apiBase, path, params) {
  * @param {string} options.token Read-only user-to-server access token (bearer).
  * @param {typeof fetch} [options.fetchImpl] Injectable fetch (for tests).
  * @param {string} [options.apiBase] API base URL.
+ * @param {() => void} [options.onUnauthorized] Called when GitHub returns 401.
  */
-export function createGitHubClient({ token, fetchImpl = fetch, apiBase = GITHUB_API_BASE } = {}) {
+export function createGitHubClient({
+  token,
+  fetchImpl = fetch,
+  apiBase = GITHUB_API_BASE,
+  onUnauthorized,
+} = {}) {
+  function notifyUnauthorized(status) {
+    if (status !== 401 || typeof onUnauthorized !== "function") return;
+    try {
+      onUnauthorized();
+    } catch {
+      /* session cleanup must not change the read result */
+    }
+  }
+
   function headers() {
     return {
       Accept: "application/vnd.github+json",
@@ -64,6 +79,7 @@ export function createGitHubClient({ token, fetchImpl = fetch, apiBase = GITHUB_
     } catch {
       return { ok: false, status: 0, data: null, rateLimited: false };
     }
+    notifyUnauthorized(response.status);
     const rateLimited =
       response.status === 429 ||
       (response.status === 403 && response.headers?.get?.("x-ratelimit-remaining") === "0");
@@ -95,6 +111,7 @@ export function createGitHubClient({ token, fetchImpl = fetch, apiBase = GITHUB_
         incomplete = true;
         break;
       }
+      notifyUnauthorized(response.status);
       if (response.status === 429 || response.status === 403) {
         rateLimited = response.status === 429 ||
           response.headers?.get?.("x-ratelimit-remaining") === "0";
@@ -165,6 +182,64 @@ export function createGitHubClient({ token, fetchImpl = fetch, apiBase = GITHUB_
       return result.ok && result.data ? result.data.workflows || [] : [];
     },
 
+    /**
+     * Fully paginated Actions workflow inventory with explicit partial/failure
+     * state. Kept separate from listWorkflows so its existing contract remains
+     * unchanged.
+     */
+    async listWorkflowInventory(owner, repo) {
+      const workflows = [];
+      let successfulPages = 0;
+      let nextUrl = buildUrl(
+        apiBase,
+        `/repos/${owner}/${repo}/actions/workflows`,
+        { per_page: 100 },
+      );
+
+      while (nextUrl) {
+        let response;
+        try {
+          response = await fetchImpl(nextUrl, {
+            method: READ_ONLY_METHOD,
+            headers: headers(),
+          });
+        } catch {
+          return {
+            workflows,
+            incomplete: true,
+            unavailable: successfulPages === 0,
+          };
+        }
+
+        notifyUnauthorized(response.status);
+        if (!response.ok) {
+          return {
+            workflows,
+            incomplete: true,
+            unavailable: successfulPages === 0,
+          };
+        }
+
+        let page;
+        try {
+          page = await response.json();
+        } catch {
+          return {
+            workflows,
+            incomplete: true,
+            unavailable: successfulPages === 0,
+          };
+        }
+
+        if (Array.isArray(page?.workflows)) workflows.push(...page.workflows);
+        successfulPages += 1;
+        const links = parseLinkHeader(response.headers?.get?.("link"));
+        nextUrl = links.next || null;
+      }
+
+      return { workflows, incomplete: false, unavailable: false };
+    },
+
     /** ISO datetime of the latest run of a workflow file, or null. */
     async getLatestWorkflowRun(owner, repo, workflowFile) {
       const result = await get(
@@ -173,6 +248,30 @@ export function createGitHubClient({ token, fetchImpl = fetch, apiBase = GITHUB_
       );
       const run = result.ok ? result.data?.workflow_runs?.[0] : null;
       return run?.created_at ?? null;
+    },
+
+    /**
+     * Latest run details with "never run" kept distinct from an unavailable
+     * read. The classifier adds the derived isLatestFailed flag.
+     */
+    async getWorkflowRunSummary(owner, repo, workflowId) {
+      const result = await get(
+        `/repos/${owner}/${repo}/actions/workflows/${encodeURIComponent(workflowId)}/runs`,
+        { params: { per_page: 1 } },
+      );
+      if (!result.ok) return { available: false, run: null };
+      const run = result.data?.workflow_runs?.[0];
+      if (!run) return { available: true, run: null };
+      return {
+        available: true,
+        run: {
+          event: run.event ?? null,
+          status: run.status ?? null,
+          conclusion: run.conclusion ?? null,
+          startedAt: run.run_started_at ?? run.created_at ?? null,
+          url: run.html_url ?? null,
+        },
+      };
     },
 
     /** Open issues (used to detect the Renovate Dependency Dashboard), or []. */

@@ -32,7 +32,9 @@ describe("read-only GitHub client (SC-206)", () => {
     await client.getRepoTree("o", "r", "main");
     await client.getFileContent("o", "r", "renovate.json5");
     await client.listWorkflows("o", "r");
+    await client.listWorkflowInventory("o", "r");
     await client.getLatestWorkflowRun("o", "r", "config-sync.yml");
+    await client.getWorkflowRunSummary("o", "r", 42);
     await client.listIssues("o", "r");
     await client.getBranchProtection("o", "r", "main");
     await client.getDependabotAlerts("o", "r");
@@ -67,5 +69,42 @@ describe("read-only GitHub client (SC-206)", () => {
     await expect(client.getBranchProtection("o", "r", "main")).resolves.not.toThrow;
     const protection = await client.getBranchProtection("o", "r", "main");
     expect(protection).toBeNull();
+    await expect(client.listWorkflowInventory("o", "r")).resolves.toEqual({
+      workflows: [],
+      incomplete: true,
+      unavailable: true,
+    });
+    await expect(client.getWorkflowRunSummary("o", "r", 42)).resolves.toEqual({
+      available: false,
+      run: null,
+    });
+  });
+
+  it("signals authentication loss on 401 responses without changing read contracts", async () => {
+    let unauthorizedCalls = 0;
+    const deny = async () => ({
+      ok: false,
+      status: 401,
+      json: async () => ({ message: "Bad credentials" }),
+      headers: { get: () => null },
+    });
+    const client = createGitHubClient({
+      token: "expired",
+      fetchImpl: deny,
+      onUnauthorized: () => {
+        unauthorizedCalls += 1;
+      },
+    });
+
+    await expect(client.getWorkflowRunSummary("o", "r", 42)).resolves.toEqual({
+      available: false,
+      run: null,
+    });
+    await expect(client.listWorkflowInventory("o", "r")).resolves.toEqual({
+      workflows: [],
+      incomplete: true,
+      unavailable: true,
+    });
+    expect(unauthorizedCalls).toBe(2);
   });
 });

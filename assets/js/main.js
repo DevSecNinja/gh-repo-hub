@@ -8,6 +8,10 @@ import { renderErrorState } from "./ui/states.js";
 import { renderFooter } from "./ui/footer.js";
 import { renderViewToggle } from "./ui/view-toggle.js";
 import { initHeaderCollapse } from "./ui/header-scroll.js";
+import {
+  renderWorkflowFilters,
+  renderWorkflowsCenter,
+} from "./ui/workflows-center.js";
 
 // Replaced at deploy time: `<12-char-sha>-<YYYYMMDDHHmmss>`.
 const BUILD_ID = "__BUILD_ID__";
@@ -44,12 +48,16 @@ async function main() {
     projectsSection: document.getElementById("projects-section"),
     renovateSection: document.getElementById("renovate-section"),
     renovateCenter: document.getElementById("renovate-center"),
+    workflowsSection: document.getElementById("workflows-section"),
+    workflowsFilters: document.getElementById("workflows-filters"),
+    workflowsCenter: document.getElementById("workflows-center"),
     deviationsSection: document.getElementById("deviations-section"),
     deviationsControls: document.getElementById("deviations-controls"),
     deviationsCenter: document.getElementById("deviations-center"),
     deviationsRefresh: document.getElementById("deviations-refresh"),
     projectsRefresh: document.getElementById("projects-refresh"),
     renovateRefresh: document.getElementById("renovate-refresh"),
+    workflowsRefresh: document.getElementById("workflows-refresh"),
     syncStatus: document.getElementById("sync-status"),
     loading: document.getElementById("app-loading"),
     shell: document.querySelectorAll("[data-app-shell]"),
@@ -81,6 +89,14 @@ async function main() {
     hiddenTags: new Set(["archived"]),
     deviationsQuery: "",
     deviationsSort: "severity",
+    workflows: {
+      groups: [],
+      incomplete: false,
+      unavailable: false,
+      loading: false,
+      filter: "all",
+      refreshedAt: null,
+    },
   };
 
   // Extension point wired by User Story 1 (auth). Signed out this is a no-op
@@ -138,21 +154,35 @@ async function main() {
     });
   }
 
+  function renderWorkflowsView() {
+    if (!els.workflowsCenter || !els.workflowsFilters) return;
+    const workflows = state.workflows;
+    els.workflowsFilters.innerHTML = renderWorkflowFilters(
+      workflows.groups,
+      workflows.filter,
+    );
+    els.workflowsCenter.innerHTML = renderWorkflowsCenter(workflows.groups, workflows);
+  }
+
   // Re-render the current view for the current auth state. Called on first
   // paint and on every sign-in / sign-out / expiry transition.
   function rerender() {
     renderProjects();
     renderDeviationsView();
+    renderWorkflowsView();
   }
 
   function showSection(section) {
     const isRenovate = section === "renovate";
     const isDeviations = section === "deviations";
-    const isProjects = !isRenovate && !isDeviations;
+    const isWorkflows = section === "workflows";
+    const isProjects = !isRenovate && !isDeviations && !isWorkflows;
     if (els.projectsSection) els.projectsSection.hidden = !isProjects;
     if (els.deviationsSection) els.deviationsSection.hidden = !isDeviations;
     if (els.renovateSection) els.renovateSection.hidden = !isRenovate;
+    if (els.workflowsSection) els.workflowsSection.hidden = !isWorkflows;
     if (isDeviations) renderDeviationsView();
+    if (isWorkflows) renderWorkflowsView();
     els.viewNav?.querySelectorAll("[data-section]").forEach((btn) => {
       btn.setAttribute("aria-pressed", String(btn.dataset.section === section));
     });
@@ -171,6 +201,7 @@ async function main() {
     state,
     rerender,
     showSection,
+    _workflows: state.workflows,
     setAuthenticated(authenticated) {
       state.authenticated = authenticated;
       if (!authenticated) {
@@ -180,7 +211,19 @@ async function main() {
         state.complianceStatusByFullName = {};
         if (els.renovateCenter) els.renovateCenter.innerHTML = "";
         if (els.deviationsCenter) els.deviationsCenter.innerHTML = "";
+        Object.assign(state.workflows, {
+          groups: [],
+          incomplete: false,
+          unavailable: false,
+          loading: false,
+          filter: "all",
+          refreshedAt: null,
+        });
+        if (els.workflowsFilters) els.workflowsFilters.innerHTML = "";
+        if (els.workflowsCenter) els.workflowsCenter.innerHTML = "";
         showSection("projects");
+      } else {
+        state.workflows.loading = true;
       }
       if (els.viewNav) els.viewNav.hidden = !authenticated;
       rerender();
@@ -198,6 +241,20 @@ async function main() {
     renderRenovate(html) {
       if (els.renovateCenter) els.renovateCenter.innerHTML = html || "";
     },
+    setWorkflows(inventory, { refreshedAt = null } = {}) {
+      Object.assign(state.workflows, {
+        groups: Array.isArray(inventory?.groups) ? inventory.groups : [],
+        incomplete: Boolean(inventory?.incomplete),
+        unavailable: Boolean(inventory?.unavailable),
+        loading: false,
+        refreshedAt,
+      });
+      renderWorkflowsView();
+    },
+    setWorkflowsLoading(loading) {
+      state.workflows.loading = Boolean(loading);
+      renderWorkflowsView();
+    },
     setStatus(text) {
       if (els.syncStatus) els.syncStatus.textContent = text || "";
     },
@@ -209,6 +266,18 @@ async function main() {
     },
   };
 
+  els.workflowsFilters?.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-workflow-filter]");
+    if (!button) return;
+    state.workflows.filter = button.dataset.workflowFilter;
+    renderWorkflowsView();
+    // Re-rendering replaces the filter buttons; restore focus to the newly
+    // selected chip so keyboard users keep their position.
+    [...els.workflowsFilters.querySelectorAll("[data-workflow-filter]")]
+      .find((candidate) => candidate.dataset.workflowFilter === state.workflows.filter)
+      ?.focus();
+  });
+
   // Refresh handlers (US2). `reloadAuthenticated` / `reloadRenovate` are
   // registered by the auth module when a valid session exists; signed out they
   // stay undefined and only the public snapshot is refreshed.
@@ -217,11 +286,14 @@ async function main() {
   }
 
   async function withBusy(button, fn) {
+    if (button?.disabled) return;
     if (button) button.disabled = true;
+    if (button) button.setAttribute("aria-busy", "true");
     try {
       await fn();
     } finally {
       if (button) button.disabled = false;
+      if (button) button.removeAttribute("aria-busy");
     }
   }
 
@@ -260,9 +332,36 @@ async function main() {
     });
   }
 
+  async function refreshWorkflows() {
+    if (!state.authenticated || typeof app.reloadWorkflows !== "function") {
+      app.setStatus("Sign in to load workflows.");
+      return;
+    }
+    await withBusy(els.workflowsRefresh, async () => {
+      app.setStatus("Refreshing workflows…");
+      app.setWorkflowsLoading(true);
+      try {
+        const inventory = await app.reloadWorkflows();
+        if (inventory?.unavailable) {
+          app.setStatus("Couldn't refresh workflows. Check Actions access and try again.");
+        } else {
+          app.setStatus(`Workflows updated · ${nowLabel()}`);
+        }
+      } catch (error) {
+        console.warn("Failed to refresh workflows:", error);
+        app.setWorkflowsLoading(false);
+        app.setStatus("Couldn't refresh workflows. Please try again.");
+      }
+    });
+  }
+
   els.projectsRefresh?.addEventListener("click", refreshProjects);
   els.deviationsRefresh?.addEventListener("click", refreshProjects);
   els.renovateRefresh?.addEventListener("click", refreshRenovate);
+  els.workflowsRefresh?.addEventListener("click", refreshWorkflows);
+  els.workflowsCenter?.addEventListener("click", (event) => {
+    if (event.target.closest("[data-workflows-retry]")) refreshWorkflows();
+  });
 
   try {
     const snapshot = await loadSnapshot();

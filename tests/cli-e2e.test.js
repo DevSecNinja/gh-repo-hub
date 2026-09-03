@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { chmod, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -17,7 +17,7 @@ function run(args, env = {}, { cache = false } = {}) {
   return new Promise((resolve) => {
     execFile(
       process.execPath,
-      ["--import", fetchMock, cli, ...cliArgs],
+      ["--import", pathToFileURL(fetchMock).href, cli, ...cliArgs],
       {
         cwd: root,
         env: { ...cleanEnv, GH_TOKEN: "e2e-token", GH_REPO_HUB_CACHE_DIR: cacheDir, ...env },
@@ -32,8 +32,11 @@ function run(args, env = {}, { cache = false } = {}) {
 beforeAll(async () => {
   fakeBin = await mkdtemp(path.join(tmpdir(), "gh-repo-hub-e2e-"));
   cacheDir = await mkdtemp(path.join(tmpdir(), "gh-repo-hub-e2e-cache-"));
-  const gh = path.join(fakeBin, "gh");
-  await writeFile(gh, "#!/bin/sh\nprintf 'from-gh\\n'\n");
+  const gh = path.join(fakeBin, process.platform === "win32" ? "gh.cmd" : "gh");
+  await writeFile(
+    gh,
+    process.platform === "win32" ? "@echo off\r\necho from-gh\r\n" : "#!/bin/sh\nprintf 'from-gh\\n'\n",
+  );
   await chmod(gh, 0o755);
 });
 
@@ -87,7 +90,9 @@ describe("CLI end-to-end", () => {
     expect(output.renovate).toEqual([]);
   });
 
-  it("falls back to the authenticated GitHub CLI", async () => {
+  // Windows cannot execute the shell-script gh shim through execFile. The
+  // injected fallback is covered cross-platform in cli.test.js.
+  it.skipIf(process.platform === "win32")("falls back to the authenticated GitHub CLI", async () => {
     const result = await run(["projects"], {
       GH_TOKEN: "",
       GITHUB_TOKEN: "",

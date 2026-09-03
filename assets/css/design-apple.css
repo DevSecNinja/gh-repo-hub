@@ -275,6 +275,7 @@ body {
   border: 1px solid var(--border);
   border-radius: 999px;
   width: fit-content;
+  max-width: 100%;
 }
 
 .view-nav__btn {
@@ -298,6 +299,120 @@ body {
 .deviation-repo,
 .deviation-repo:first-child {
   border-top-color: var(--hig-hairline);
+}
+
+/* --- Workflows ------------------------------------------------------------ */
+
+.workflow-filter {
+  border-color: var(--border);
+  background: var(--surface);
+  box-shadow: var(--hig-shadow);
+  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+}
+
+.workflow-filter:hover {
+  border-color: var(--accent);
+}
+
+.workflow-filter[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  color: var(--text);
+}
+
+.workflow-filter[aria-pressed="true"] span {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.workflow-group {
+  border-color: var(--hig-hairline);
+  border-radius: var(--radius);
+  box-shadow: var(--hig-shadow);
+}
+
+.workflow-group__header {
+  border-bottom-color: var(--hig-hairline);
+  background: color-mix(in srgb, var(--surface-2) 72%, var(--surface));
+}
+
+.workflow-group__link,
+.workflow-row__link {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.workflow-group__link:hover,
+.workflow-row__link:hover {
+  color: var(--accent);
+}
+
+.workflow-row + .workflow-row {
+  border-top-color: var(--hig-hairline);
+}
+
+.workflow-tag {
+  border: 0;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.workflow-status--enabled {
+  border-color: color-mix(in srgb, #248a3d 45%, transparent);
+  background: color-mix(in srgb, #34c759 14%, var(--surface));
+  color: #248a3d;
+}
+
+.workflow-status--disabled,
+.workflow-state--partial {
+  border-color: color-mix(in srgb, #ff9f0a 45%, transparent);
+  background: color-mix(in srgb, #ff9f0a 12%, var(--surface));
+  color: #9a6400;
+}
+
+.workflow-state {
+  border-color: var(--hig-hairline);
+  border-radius: var(--hig-radius-sm);
+  box-shadow: var(--hig-shadow);
+}
+
+.workflow-state--error {
+  border-color: color-mix(in srgb, #ff3b30 45%, transparent);
+  background: color-mix(in srgb, #ff3b30 10%, var(--surface));
+  color: #b42318;
+}
+
+.workflow-retry {
+  border-radius: 999px;
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+
+.workflow-retry:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-color-scheme: dark) {
+  .workflow-status--enabled {
+    color: #30d158;
+  }
+
+  .workflow-status--disabled,
+  .workflow-state--partial {
+    color: #ffd60a;
+  }
+
+  .workflow-state--error {
+    color: #ff6961;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workflow-filter,
+  .workflow-retry {
+    transition: none;
+  }
 }
 
 /* --- Footer --------------------------------------------------------------- */

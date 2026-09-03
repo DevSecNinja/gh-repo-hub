@@ -23,7 +23,10 @@ yarn-error.log*
 # OS / editor
 .DS_Store
 Thumbs.db
+*.tmp
 *.swp
+.vscode/
+.idea/
 
 # Test / coverage
 coverage/
