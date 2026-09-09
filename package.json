@@ -24,7 +24,7 @@
     "ajv": "8.20.0",
     "axe-core": "4.12.1",
     "jsdom": "29.1.1",
-    "vitest": "4.1.10"
+    "vitest": "4.1.11"
   },
   "bin": {
     "gh-repo-hub": "scripts/cli.mjs"
