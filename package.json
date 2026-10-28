@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Static public showcase of active GitHub repositories, built from a prebuilt snapshot.",
   "engines": {
-    "node": ">=24"
+    "node": "v26.13.0"
   },
   "scripts": {
     "dev": "node scripts/dev-server.mjs",
@@ -20,7 +20,7 @@
     "json5": "2.2.3"
   },
   "devDependencies": {
-    "@resvg/resvg-js": "^2.6.2",
+    "@resvg/resvg-js": "2.6.2",
     "ajv": "8.20.0",
     "axe-core": "4.12.1",
     "jsdom": "29.1.1",
