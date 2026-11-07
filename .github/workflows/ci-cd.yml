@@ -61,7 +61,7 @@ jobs:
       # renovate: datasource=node-version depName=node
       node-version: "24"
       # renovate: datasource=npm depName=wrangler
-      wrangler-version: "4.116.0"
+      wrangler-version: "4.157.0"
       install-command: "npm ci"
       test-command: "npm test"
       build-command: "npm run build"
