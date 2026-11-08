@@ -49,7 +49,7 @@ jobs:
       lint-shellcheck: false
 
   pages:
-    uses: DevSecNinja/.github/.github/workflows/pages.yml@27fd66740c629ea38380dcd3bf93e7bc74c54247 # v1.9.0
+    uses: DevSecNinja/.github/.github/workflows/pages.yml@8ef60d65001c56a496d12f6ae0a7091c05db2e06 # v3.5.0
     permissions:
       contents: read
       deployments: write
@@ -64,7 +64,10 @@ jobs:
       wrangler-version: "4.116.0"
       install-command: "npm ci"
       test-command: "npm test"
+      # Runs build-command in a read-only job with GITHUB_TOKEN so the snapshot
+      # avoids unauthenticated GitHub API rate limits.
       build-command: "npm run build"
+      build-github-token: true
       artifact-path: "dist"
       github-pages: false
       cloudflare-production: true
