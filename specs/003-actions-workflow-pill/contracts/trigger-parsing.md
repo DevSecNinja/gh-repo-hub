@@ -100,9 +100,9 @@ parseWorkflowTriggers(yamlText) -> { triggers: string[], schedules: string[], re
 
 1. The function performs **no network or filesystem access** and never
    throws — malformed input degrades to `readable: false`, never an exception.
-2. ## `schedules` entries are the raw cron string exactly as written (e.g. `"0 3
-   - *"`), unmodified — the UI is responsible for labelling them as UTC
-     (FR-013), not this parser.
+2. `schedules` entries are the raw cron string exactly as written (e.g.
+   `"0 3 * * *"`), unmodified — the UI is responsible for labelling them as UTC
+   (FR-013), not this parser.
 3. Multiple `schedule:` cron lines within one workflow are ALL captured
    (edge case: "a workflow has multiple triggers or multiple schedules").
 4. Recognized trigger keys are returned in the order they appear in the file
