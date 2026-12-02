@@ -32,7 +32,7 @@ jobs:
       security-events: write
     with:
       # renovate: datasource=github-releases depName=jdx/mise
-      mise-version: "2026.7.12"
+      mise-version: "2026.11.10"
       # This private repo has no GitHub Advanced Security, so disable the
       # SARIF-uploading security linters (they require code scanning upload).
       lint-checkov: false
@@ -49,7 +49,7 @@ jobs:
       lint-shellcheck: false
 
   pages:
-    uses: DevSecNinja/.github/.github/workflows/pages.yml@8ef60d65001c56a496d12f6ae0a7091c05db2e06 # v3.5.0
+    uses: DevSecNinja/.github/.github/workflows/pages.yml@e28a49a14d4530962b165e0d35a8a331b2b42f23 # v3.7.1
     permissions:
       contents: read
       deployments: write
@@ -61,7 +61,7 @@ jobs:
       # renovate: datasource=node-version depName=node
       node-version: "24"
       # renovate: datasource=npm depName=wrangler
-      wrangler-version: "4.116.0"
+      wrangler-version: "4.169.1"
       install-command: "npm ci"
       test-command: "npm test"
       # Runs build-command in a read-only job with GITHUB_TOKEN so the snapshot
@@ -80,7 +80,7 @@ jobs:
     if: >-
       (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
       github.event_name == 'workflow_dispatch'
-    uses: DevSecNinja/.github/.github/workflows/release-please.yml@231c380d4f75486e159ed2e3d806bc76ff193a43 # v4.7.0
+    uses: DevSecNinja/.github/.github/workflows/release-please.yml@b72d2ab54058347108153d5c7b99bbcd1cdd0644 # v4.9.0
     permissions:
       contents: write
       pull-requests: write
