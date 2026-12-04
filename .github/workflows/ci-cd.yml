@@ -26,7 +26,7 @@ permissions:
 jobs:
   lint:
     if: github.event_name != 'schedule' && github.event.action != 'closed'
-    uses: DevSecNinja/.github/.github/workflows/lint.yml@27fd66740c629ea38380dcd3bf93e7bc74c54247 # v1.9.0
+    uses: DevSecNinja/.github/.github/workflows/lint.yml@5452dbd33d61b4fc58b1780f57e0b60ff131be75 # v4.10.0
     permissions:
       contents: read
       security-events: write
@@ -49,7 +49,7 @@ jobs:
       lint-shellcheck: false
 
   pages:
-    uses: DevSecNinja/.github/.github/workflows/pages.yml@e28a49a14d4530962b165e0d35a8a331b2b42f23 # v3.7.1
+    uses: DevSecNinja/.github/.github/workflows/pages.yml@5452dbd33d61b4fc58b1780f57e0b60ff131be75 # v4.10.0
     permissions:
       contents: read
       deployments: write
