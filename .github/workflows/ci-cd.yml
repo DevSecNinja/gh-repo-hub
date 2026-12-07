@@ -33,6 +33,8 @@ jobs:
     with:
       # renovate: datasource=github-releases depName=jdx/mise
       mise-version: "2026.11.11"
+      # A failing linter fails the run, not only gitleaks.
+      lint-fail-on-error: true
       # This private repo has no GitHub Advanced Security, so disable the
       # SARIF-uploading security linters (they require code scanning upload).
       lint-checkov: false
