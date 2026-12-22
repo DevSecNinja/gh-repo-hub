@@ -26,7 +26,7 @@ permissions:
 jobs:
   lint:
     if: github.event_name != 'schedule' && github.event.action != 'closed'
-    uses: DevSecNinja/.github/.github/workflows/lint.yml@27fd66740c629ea38380dcd3bf93e7bc74c54247 # v1.9.0
+    uses: DevSecNinja/.github/.github/workflows/lint.yml@be4ad185104ac024876f6a1db398786a5511d435 # v6.1.0
     permissions:
       contents: read
       security-events: write
@@ -51,7 +51,7 @@ jobs:
       lint-shellcheck: false
 
   pages:
-    uses: DevSecNinja/.github/.github/workflows/pages.yml@e28a49a14d4530962b165e0d35a8a331b2b42f23 # v3.7.1
+    uses: DevSecNinja/.github/.github/workflows/pages.yml@be4ad185104ac024876f6a1db398786a5511d435 # v6.1.0
     permissions:
       contents: read
       deployments: write
@@ -82,7 +82,7 @@ jobs:
     if: >-
       (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
       github.event_name == 'workflow_dispatch'
-    uses: DevSecNinja/.github/.github/workflows/release-please.yml@660bafe52392fc9d8aa36a571ca8fbc3eb9895d7 # v4.12.2
+    uses: DevSecNinja/.github/.github/workflows/release-please.yml@be4ad185104ac024876f6a1db398786a5511d435 # v6.1.0
     permissions:
       contents: write
       pull-requests: write
