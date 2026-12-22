@@ -289,18 +289,6 @@ body {
   box-shadow: var(--hig-shadow);
 }
 
-/* --- Deviations view ------------------------------------------------------ */
-
-.deviation-group {
-  border: 1px solid var(--hig-hairline);
-  box-shadow: var(--hig-shadow);
-}
-
-.deviation-repo,
-.deviation-repo:first-child {
-  border-top-color: var(--hig-hairline);
-}
-
 /* --- Workflows ------------------------------------------------------------ */
 
 .workflow-filter {

@@ -22,8 +22,6 @@ function repository(overrides = {}) {
     description: "Repository insights",
     homepage: "https://example.test",
     topics: [],
-    defaultBranch: "main",
-    license: "MIT",
     isUnmanaged: false,
     ...overrides,
   };
@@ -40,37 +38,6 @@ function client(overrides = {}) {
       })],
       incomplete: false,
     }),
-    getRepoTree: vi.fn().mockResolvedValue({
-      tree: [
-        { path: "renovate.json5" },
-        { path: ".github/CODEOWNERS" },
-        { path: "README.md" },
-        { path: ".github/workflows/config-sync.yml" },
-        { path: ".github/workflows/lint.yml" },
-        { path: ".github/workflows/test.yml" },
-        { path: ".github/workflows/release-please.yml" },
-        { path: ".github/workflows/ci-cd.yml" },
-        { path: ".devcontainer/devcontainer.json" },
-      ],
-    }),
-    getFileContent: vi.fn().mockImplementation((_owner, _repo, path) => {
-      if (path === "renovate.json5") {
-        return { content: Buffer.from('{ extends: ["github>DevSecNinja/.github"] }').toString("base64") };
-      }
-      if (path === ".devcontainer/devcontainer.json") {
-        return {
-          content: Buffer.from(
-            '{ image: "ghcr.io/devsecninja/dotfiles-devcontainer@sha256:abc" }',
-          ).toString("base64"),
-        };
-      }
-      return null;
-    }),
-    getLatestWorkflowRun: vi.fn().mockResolvedValue(new Date().toISOString()),
-    listIssues: vi.fn().mockResolvedValue([{ title: "Dependency Dashboard" }]),
-    getBranchProtection: vi.fn().mockResolvedValue({ required_status_checks: {} }),
-    getDependabotAlerts: vi.fn().mockResolvedValue([]),
-    getSecretScanningAlerts: vi.fn().mockResolvedValue([]),
     listOpenPullRequests: vi.fn().mockResolvedValue([{
       number: 24,
       title: "chore(deps): update dependency",
@@ -84,8 +51,8 @@ function client(overrides = {}) {
 
 describe("CLI arguments and authentication", () => {
   it("parses commands and output filters", () => {
-    expect(parseArgs(["compliance", "--repo", "DevSecNinja/gh-repo-hub", "--json"])).toEqual({
-      command: "compliance",
+    expect(parseArgs(["renovate", "--repo", "DevSecNinja/gh-repo-hub", "--json"])).toEqual({
+      command: "renovate",
       repo: "DevSecNinja/gh-repo-hub",
       includeArchived: false,
       search: null,
@@ -106,6 +73,7 @@ describe("CLI arguments and authentication", () => {
     expect(() => parseArgs(["--sort", "bogus"])).toThrow("--sort must be one of");
     expect(() => parseArgs(["--hide", "bogus"])).toThrow("--hide tag must be one of");
     expect(() => parseArgs(["--unknown"])).toThrow("Unknown option");
+    expect(() => parseArgs(["compliance"])).toThrow("Unknown command or argument: compliance");
   });
 
   it("prefers environment tokens and falls back to the GitHub CLI", async () => {
@@ -124,7 +92,7 @@ describe("CLI arguments and authentication", () => {
 });
 
 describe("CLI insights", () => {
-  it("reuses the web engines for compliance and Renovate insights", async () => {
+  it("reuses the web engines for project and Renovate insights", async () => {
     const insights = await collectInsights(
       {
         command: "summary",
@@ -141,7 +109,7 @@ describe("CLI insights", () => {
 
     expect(insights.user).toBe("DevSecNinja");
     expect(insights.repositories.map((repo) => repo.fullName)).toEqual(["DevSecNinja/gh-repo-hub"]);
-    expect(insights.compliance[0].status).toBe("Compliant");
+    expect(insights).not.toHaveProperty("compliance");
     expect(insights.renovate[0]).toMatchObject({
       repository: "DevSecNinja/gh-repo-hub",
       needsAction: true,
@@ -165,12 +133,12 @@ describe("CLI insights", () => {
       user: "DevSecNinja",
       incomplete: false,
       repositories: [repository()],
-      compliance: [{ repository: "DevSecNinja/gh-repo-hub", status: "Compliant", results: [] }],
       renovate: [],
     };
     const text = formatInsights(insights, { command: "summary", json: false });
     expect(text).toContain("Authenticated as @DevSecNinja");
-    expect(text).toContain("Compliance (1)");
+    expect(text).toContain("Projects (1)");
+    expect(text).not.toContain("Compliance");
     expect(text).toContain("Renovate (0 open, 0 need action)");
     expect(JSON.parse(formatInsights(insights, { command: "summary", json: true }))).toEqual(insights);
   });
@@ -197,11 +165,6 @@ describe("CLI view shaping and color", () => {
         isUnmanaged: true,
       }),
     ],
-    compliance: [
-      { repository: "DevSecNinja/gamma", status: "Compliant", results: [] },
-      { repository: "DevSecNinja/alpha", status: "Deviating", results: [] },
-      { repository: "DevSecNinja/beta", status: "Unmanaged", results: [] },
-    ],
     renovate: [
       { repository: "DevSecNinja/alpha", number: 1, title: "a", needsAction: false, isAutomerge: true, ageDays: 1 },
       { repository: "DevSecNinja/beta", number: 2, title: "b", needsAction: true, isAutomerge: false, ageDays: 9 },
@@ -211,10 +174,6 @@ describe("CLI view shaping and color", () => {
   it("hides unmanaged repos across every section and sorts by name", () => {
     const shaped = shapeInsights(insights, { hide: ["unmanaged"], sort: "name" });
     expect(shaped.repositories.map((repo) => repo.fullName)).toEqual([
-      "DevSecNinja/alpha",
-      "DevSecNinja/gamma",
-    ]);
-    expect(shaped.compliance.map((item) => item.repository)).toEqual([
       "DevSecNinja/alpha",
       "DevSecNinja/gamma",
     ]);

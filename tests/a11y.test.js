@@ -8,7 +8,6 @@ import { renderFooter } from "../assets/js/ui/footer.js";
 import { renderViewToggle } from "../assets/js/ui/view-toggle.js";
 import { renderAuthControls } from "../assets/js/ui/auth-controls.js";
 import { renderTokenEntry } from "../assets/js/ui/token-entry.js";
-import { renderComplianceBadge } from "../assets/js/ui/compliance-badge.js";
 import { renderRenovateCenter, classifyAll } from "../assets/js/ui/renovate-center.js";
 import {
   renderWorkflowFilters,
@@ -110,15 +109,6 @@ describe("accessibility", () => {
 });
 
 describe("accessibility — authenticated UI", () => {
-  const compliance = {
-    status: "Warning",
-    results: [
-      { checkId: "renovate-config", status: "pass", detail: null },
-      { checkId: "ci-cd", status: "warn", detail: "ci-cd.yml workflow missing" },
-      { checkId: "branch-protection", status: "unknown", detail: "requires sign-in" },
-    ],
-  };
-
   const prs = classifyAll(
     [
       {
@@ -157,13 +147,13 @@ describe("accessibility — authenticated UI", () => {
     document.getElementById("token-entry").innerHTML = renderTokenEntry();
     document.getElementById("repo-grid").innerHTML =
       `<article class="repo-card"><div class="repo-card__header">` +
-      `<h3 class="repo-card__name">alpha</h3>${renderComplianceBadge(compliance, "alpha")}</div></article>`;
+      `<h3 class="repo-card__name">alpha</h3></div></article>`;
     document.getElementById("renovate-center").innerHTML = renderRenovateCenter(prs, {
       filter: "all",
     });
   }
 
-  it("has no axe violations across auth control, token entry, compliance badge, and Renovate center", async () => {
+  it("has no axe violations across auth control, token entry, and Renovate center", async () => {
     mountAuth();
     const results = await axe.run(document.body, {
       rules: { "color-contrast": { enabled: false } },

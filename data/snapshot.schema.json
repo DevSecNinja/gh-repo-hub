@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://gh-repo-hub/contracts/snapshot.schema.json",
   "title": "PublicSnapshot",
-  "description": "Prebuilt artifact powering the signed-out public showcase. Contains ONLY public, non-archived repositories and NO compliance data.",
+  "description": "Prebuilt artifact powering the signed-out public showcase. Contains ONLY public, non-archived repositories.",
   "type": "object",
   "required": ["generatedAt", "repositories"],
   "additionalProperties": false,
@@ -57,9 +57,7 @@
           "items": { "type": "string" },
           "description": "May include 'unmanaged'."
         },
-        "defaultBranch": { "type": "string" },
         "lastPushAt": { "type": "string", "format": "date-time" },
-        "license": { "type": ["string", "null"] },
         "stars": { "type": "integer", "description": "Stargazers count." },
         "language": {
           "type": ["string", "null"],

@@ -559,12 +559,6 @@ a {
   margin-top: 0.75rem;
 }
 
-/* The compliance badge is a <details> that carries a top margin for its
-   stand-alone use; inside the status row it must align with the sibling pills. */
-.repo-card__status .compliance {
-  margin-top: 0;
-}
-
 .repo-card__foot {
   margin-top: auto;
   padding-top: 0.95rem;
@@ -702,7 +696,7 @@ a {
 }
 
 /* ---------------------------------------------------------------------------
- * Phase 2 — authenticated features (auth controls, compliance, Renovate)
+ * Phase 2 — authenticated features (auth controls, Renovate)
  * ------------------------------------------------------------------------- */
 
 /* Auth controls */
@@ -843,116 +837,6 @@ a {
   color: var(--warn-text);
   font-size: 0.85rem;
   margin: 0;
-}
-
-/* Compliance badges */
-.compliance {
-  margin-top: 0.5rem;
-}
-
-.compliance-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  cursor: pointer;
-  font-size: 0.7rem;
-  font-weight: 600;
-  border-radius: 999px;
-  padding: 0.15rem 0.65rem;
-  border: 1px solid var(--border);
-}
-
-.compliance > summary.compliance-badge {
-  list-style: none;
-}
-
-.compliance > summary.compliance-badge::-webkit-details-marker {
-  display: none;
-}
-
-/* The disclosure summary is a pill row: any leading pills (e.g. "private") sit
-   next to the status pill and stay aligned on that row when the checks expand
-   onto their own full-width line below. */
-.compliance__summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  cursor: pointer;
-  list-style: none;
-}
-
-.compliance__summary::-webkit-details-marker {
-  display: none;
-}
-
-.compliance-badge--compliant {
-  background: #12261a;
-  color: #3fb950;
-}
-
-.compliance-badge--warning {
-  background: var(--warn-bg);
-  color: var(--warn-text);
-}
-
-.compliance-badge--deviating {
-  background: #3d1418;
-  color: #f85149;
-  text-transform: uppercase;
-}
-
-.compliance-badge--unmanaged {
-  background: var(--surface-2);
-  color: var(--muted);
-}
-
-/* A 3-column grid (mark · label · detail) so every row's label and reason line
-   up, even when a label wraps. `.check` uses display:contents so its children
-   become direct grid cells. */
-.compliance__checks {
-  list-style: none;
-  margin: 0.6rem 0 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: auto auto 1fr;
-  gap: 0.3rem 0.6rem;
-  align-items: baseline;
-  font-size: 0.8rem;
-}
-
-.check {
-  display: contents;
-}
-
-.check__mark {
-  font-weight: 700;
-  width: 1rem;
-  text-align: center;
-}
-
-.check--pass .check__mark {
-  color: #3fb950;
-}
-
-.check--warn .check__mark {
-  color: var(--warn-text);
-}
-
-.check--fail .check__mark {
-  color: #f85149;
-}
-
-.check--unknown .check__mark {
-  color: var(--muted);
-}
-
-.check__label {
-  color: var(--text);
-}
-
-.check__detail {
-  color: var(--muted);
 }
 
 /* Renovate command-center */
@@ -1126,104 +1010,6 @@ a {
 .view-nav__btn:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-}
-
-/* ---------------------------------------------------------------------------
- * Deviations view — compliance failures rolled up per deviation type so many
- * repos with the same problem can be tackled together.
- * ------------------------------------------------------------------------- */
-.deviations-center {
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
-.deviations__summary {
-  margin: 0 0 1rem;
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-.deviations__empty {
-  color: var(--muted);
-  text-align: center;
-  padding: 2.5rem 1rem;
-}
-
-.deviations {
-  display: grid;
-  gap: 1rem;
-}
-
-.deviation-group {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  padding: 1rem 1.15rem;
-}
-
-.deviation-group__title {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  margin: 0 0 0.6rem;
-  font-size: 1rem;
-}
-
-.deviation-group__mark {
-  flex: 0 0 auto;
-  font-weight: 700;
-}
-
-.deviation-group--fail .deviation-group__mark {
-  color: #f85149;
-}
-
-.deviation-group--warn .deviation-group__mark {
-  color: var(--warn-text);
-}
-
-.deviation-group__label {
-  font-weight: 600;
-  color: var(--text);
-}
-
-.deviation-group__count {
-  margin-left: auto;
-  color: var(--muted);
-  font-size: 0.8rem;
-  white-space: nowrap;
-}
-
-.deviation-repos {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 0.4rem;
-}
-
-.deviation-repo {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.5rem;
-  font-size: 0.9rem;
-  padding-top: 0.4rem;
-  border-top: 1px solid var(--border);
-}
-
-.deviation-repo:first-child {
-  padding-top: 0;
-  border-top: 0;
-}
-
-.deviation-repo__name {
-  font-weight: 600;
-}
-
-.deviation-repo__detail {
-  color: var(--muted);
-  font-size: 0.85rem;
 }
 
 /* ---------------------------------------------------------------------------

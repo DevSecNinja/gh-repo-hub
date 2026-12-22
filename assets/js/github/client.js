@@ -139,7 +139,7 @@ export function createGitHubClient({
 
   const client = {
     // Low-level read-only primitives. Read methods are attached to this object
-    // by the feature modules (listOwnerRepositories, evidence reads, PR reads).
+    // by the feature modules (listOwnerRepositories, workflow reads, PR reads).
     get,
     paginate,
 
@@ -160,15 +160,7 @@ export function createGitHubClient({
       return { repositories, incomplete };
     },
 
-    // --- Compliance-evidence reads (all read-only; null/[] on failure) ---
-
-    /** Recursive Git tree of a ref → raw Trees API response, or null. */
-    async getRepoTree(owner, repo, ref) {
-      const result = await get(`/repos/${owner}/${repo}/git/trees/${encodeURIComponent(ref)}`, {
-        params: { recursive: 1 },
-      });
-      return result.ok ? result.data : null;
-    },
+    // --- Contents and Actions reads (all read-only; null/[] on failure) ---
 
     /** Raw Contents API response for a path, or null (404 on absence). */
     async getFileContent(owner, repo, path) {
@@ -240,16 +232,6 @@ export function createGitHubClient({
       return { workflows, incomplete: false, unavailable: false };
     },
 
-    /** ISO datetime of the latest run of a workflow file, or null. */
-    async getLatestWorkflowRun(owner, repo, workflowFile) {
-      const result = await get(
-        `/repos/${owner}/${repo}/actions/workflows/${encodeURIComponent(workflowFile)}/runs`,
-        { params: { per_page: 1 } },
-      );
-      const run = result.ok ? result.data?.workflow_runs?.[0] : null;
-      return run?.created_at ?? null;
-    },
-
     /**
      * Latest run details with "never run" kept distinct from an unavailable
      * read. The classifier adds the derived isLatestFailed flag.
@@ -274,36 +256,6 @@ export function createGitHubClient({
       };
     },
 
-    /** Open issues (used to detect the Renovate Dependency Dashboard), or []. */
-    async listIssues(owner, repo) {
-      const { items } = await paginate(`/repos/${owner}/${repo}/issues`, { state: "open" });
-      return items;
-    },
-
-    /** Branch protection object, or null on 403/404 (auth-gated / insufficient). */
-    async getBranchProtection(owner, repo, branch) {
-      const result = await get(
-        `/repos/${owner}/${repo}/branches/${encodeURIComponent(branch)}/protection`,
-      );
-      return result.ok ? result.data : null;
-    },
-
-    /** Open Dependabot alerts, or null on 403/404 (insufficient access). */
-    async getDependabotAlerts(owner, repo) {
-      const result = await get(`/repos/${owner}/${repo}/dependabot/alerts`, {
-        params: { state: "open", per_page: 100 },
-      });
-      return result.ok && Array.isArray(result.data) ? result.data : null;
-    },
-
-    /** Open secret-scanning alerts, or null on 403/404 (insufficient access). */
-    async getSecretScanningAlerts(owner, repo) {
-      const result = await get(`/repos/${owner}/${repo}/secret-scanning/alerts`, {
-        params: { state: "open", per_page: 100 },
-      });
-      return result.ok && Array.isArray(result.data) ? result.data : null;
-    },
-
     // --- Renovate PR reads ---
 
     /** Open pull requests for a repo, or [] on failure. */
@@ -316,9 +268,33 @@ export function createGitHubClient({
   return client;
 }
 
+/** Decode a GitHub Contents API base64 payload to text. */
+export function decodeContent(contentResponse) {
+  if (!contentResponse || typeof contentResponse.content !== "string") return null;
+  const encoding = contentResponse.encoding || "base64";
+  try {
+    if (encoding === "base64") {
+      const clean = contentResponse.content.replace(/\n/g, "");
+      if (typeof atob === "function") {
+        const binary = atob(clean);
+        try {
+          const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+          return new TextDecoder().decode(bytes);
+        } catch {
+          return binary;
+        }
+      }
+      return Buffer.from(clean, "base64").toString("utf-8");
+    }
+    return contentResponse.content;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Map a raw GitHub API repository object to the data-model.md Repository shape
- * used by the authenticated views and the compliance engine.
+ * used by the authenticated views.
  * @param {object} repo
  */
 export function mapAuthenticatedRepository(repo) {
@@ -335,9 +311,7 @@ export function mapAuthenticatedRepository(repo) {
     description: repo.description || null,
     homepage,
     topics,
-    defaultBranch: repo.default_branch,
     lastPushAt: repo.pushed_at,
-    license: repo.license?.spdx_id ?? repo.license?.key ?? null,
     stars: typeof repo.stargazers_count === "number" ? repo.stargazers_count : 0,
     language: repo.language || null,
     isFork: repo.fork === true,

@@ -53,14 +53,13 @@ describe("CLI end-to-end", () => {
     expect(result.stderr).toBe("");
     expect(result.stdout).toContain("Authenticated as @DevSecNinja");
     expect(result.stdout).toContain("Projects (1)");
-    expect(result.stdout).toContain("Compliance (1)");
+    expect(result.stdout).not.toContain("Compliance");
     expect(result.stdout).toContain("Renovate (1 open, 1 need action)");
     expect(result.stdout).not.toContain("DevSecNinja/old-repo");
   });
 
   it.each([
-    ["projects", "Projects (1)", "Compliance ("],
-    ["compliance", "Compliance (1)", "Renovate ("],
+    ["projects", "Projects (1)", "Renovate ("],
     ["renovate", "Renovate (1 open, 1 need action)", "Projects ("],
   ])("runs the %s command independently", async (command, included, excluded) => {
     const result = await run([command]);
@@ -86,7 +85,7 @@ describe("CLI end-to-end", () => {
       fullName: "DevSecNinja/old-repo",
       archived: true,
     });
-    expect(output.compliance).toEqual([]);
+    expect(output).not.toHaveProperty("compliance");
     expect(output.renovate).toEqual([]);
   });
 
@@ -154,13 +153,13 @@ describe("CLI end-to-end", () => {
   it("caches results and notes the cache on reuse", async () => {
     const isolated = await mkdtemp(path.join(tmpdir(), "gh-repo-hub-e2e-hit-"));
     try {
-      const first = await run(["compliance"], { GH_REPO_HUB_CACHE_DIR: isolated }, { cache: true });
+      const first = await run(["renovate"], { GH_REPO_HUB_CACHE_DIR: isolated }, { cache: true });
       expect(first.code).toBe(0);
       expect(first.stdout).not.toContain("Showing cached results");
 
-      const second = await run(["compliance"], { GH_REPO_HUB_CACHE_DIR: isolated }, { cache: true });
+      const second = await run(["renovate"], { GH_REPO_HUB_CACHE_DIR: isolated }, { cache: true });
       expect(second.code).toBe(0);
-      expect(second.stdout).toContain("Compliance (1)");
+      expect(second.stdout).toContain("Renovate (1 open, 1 need action)");
       expect(second.stdout).toMatch(/Showing cached results from .+ \(use --no-cache to refresh\)\./);
     } finally {
       await rm(isolated, { recursive: true, force: true });

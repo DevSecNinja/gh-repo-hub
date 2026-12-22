@@ -2,7 +2,6 @@
 // so they can be unit-tested in Node without a DOM. Callers inject via innerHTML.
 
 import { githubIcon, starIcon, globeIcon, forkIcon, languageColor } from "./icons.js";
-import { renderComplianceBadge } from "./compliance-badge.js";
 
 /**
  * Escape a string for safe interpolation into HTML.
@@ -82,8 +81,6 @@ function renderStats(repo) {
  * @param {object} repo A PublicRepository (see data-model.md).
  * @param {object} [options]
  * @param {boolean} [options.private] Mark the card as a private repo (authenticated view).
- * @param {object} [options.compliance] Optional compliance evaluation ({ status, results })
- *   for the repo (authenticated view). Rendered as a status pill / disclosure.
  * @returns {string} HTML string.
  */
 export function renderRepoCard(repo, options = {}) {
@@ -97,16 +94,6 @@ export function renderRepoCard(repo, options = {}) {
     ? '<span class="badge-private" title="Private repository">private</span>'
     : "";
 
-  // Unmanaged repos are excluded from management, so they surface only the
-  // `unmanaged` pill — never a compliance evaluation (which would otherwise
-  // duplicate the label as "Unmanaged" or mislead with an evaluated status).
-  const compliance = unmanaged ? null : options.compliance || null;
-  const isExpandable =
-    compliance &&
-    compliance.status !== "Unmanaged" &&
-    Array.isArray(compliance.results) &&
-    compliance.results.length > 0;
-
   const description = repo.description
     ? `<p class="repo-card__desc">${escapeHtml(repo.description)}</p>`
     : "";
@@ -117,23 +104,10 @@ export function renderRepoCard(repo, options = {}) {
 
   const repoUrl = `https://github.com/${escapeHtml(repo.fullName)}`;
 
-  // When the compliance disclosure can expand, the leading pills (private /
-  // unmanaged) live INSIDE its <summary> so they stay on the same row as the
-  // status pill when the check list is expanded, with the list dropping to its
-  // own full-width line below (rather than the status pill wrapping under them).
-  let status = "";
-  if (isExpandable) {
-    const disclosure = renderComplianceBadge(compliance, repo.name, {
-      leadingPills: `${privateBadge}${badge}`,
-    });
-    status = `<div class="repo-card__status">${disclosure}</div>`;
-  } else {
-    const complianceSpan = compliance ? renderComplianceBadge(compliance, repo.name) : "";
-    const statusBadges = `${privateBadge}${badge}${complianceSpan}`;
-    status = statusBadges.trim()
-      ? `<div class="repo-card__status">${statusBadges}</div>`
-      : "";
-  }
+  const statusBadges = `${privateBadge}${badge}`;
+  const status = statusBadges
+    ? `<div class="repo-card__status">${statusBadges}</div>`
+    : "";
 
   return `
     <article class="repo-card${isPrivate ? " repo-card--private" : ""}">

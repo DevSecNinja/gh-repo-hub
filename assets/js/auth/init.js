@@ -2,38 +2,19 @@
 // main.js AFTER the public-first first paint, so signed-out visitors are never
 // blocked by auth code. It renders the sign-in/out control and a token-entry form,
 // validates a pasted or restored PAT via a read-only `GET /user`, and — when the
-// token is valid — loads the signed-in user's own private repos, computes
-// compliance client-side, and populates the Renovate command-center. The token is
+// token is valid — loads the signed-in user's own private repos, populates the
+// Renovate command-center, and loads the workflow inventory. The token is
 // held only in localStorage; all private data lives in memory only
 // (FR-203/FR-210). Fully static — no backend, no OAuth (contracts/pat-auth.md).
 
 import { getSession, saveSession, clearSession, onSignOut } from "./session.js";
 import { createGitHubClient } from "../github/client.js";
-import { gatherEvidence, pool } from "../github/insights.js";
-import { evaluateRepository } from "../compliance/engine.js";
+import { pool } from "../github/insights.js";
 import { renderAuthControls } from "../ui/auth-controls.js";
 import { renderTokenEntry } from "../ui/token-entry.js";
 import { classifyAll, renderRenovateCenter } from "../ui/renovate-center.js";
 import { RENOVATE_BOT_LOGIN } from "../config.js";
 import { gatherWorkflowInventory } from "../github/workflows.js";
-
-async function loadCompliance(app, client, repos, isCurrent = () => true) {
-  const context = { authenticated: true };
-  const map = {};
-  const statusMap = {};
-  await pool(repos, 4, async (repo) => {
-    try {
-      const evidence = repo.isUnmanaged ? {} : await gatherEvidence(client, repo);
-      const compliance = evaluateRepository(repo, evidence, context);
-      // Store the raw evaluation object; the UI renders badges/deviations from it.
-      map[repo.fullName] = compliance;
-      statusMap[repo.fullName] = compliance.status;
-    } catch {
-      /* a single repo failing must not break the rest */
-    }
-  });
-  if (isCurrent()) app.setComplianceBadges(map, statusMap);
-}
 
 /** Re-render the Renovate command-center from the current view state. */
 function renderRenovateView(app) {
@@ -109,17 +90,9 @@ async function loadAuthenticated(app, token) {
   const privateRepos = repositories.filter((r) => r.visibility === "private");
   app.setPrivateRepos(privateRepos);
 
-  // The set of repos to score/aggregate: the owner's public snapshot + the
-  // signed-in user's own private repos (all in memory only).
+  // The set of repos to aggregate: the owner's public snapshot + the signed-in
+  // user's own private repos (all in memory only).
   const visible = [...app.state.publicRepos, ...privateRepos];
-
-  // Compliance/deviations are only meaningful for the showcase owner's repos
-  // (e.g. DevSecNinja/*), so a signed-in visitor's own private repos are not
-  // scored. Fall back to scoring everything if the owner is unknown.
-  const ownerLogin = String(app.state.ownerLogin || "").toLowerCase();
-  const ownedVisible = ownerLogin
-    ? visible.filter((r) => String(r.fullName || "").split("/")[0].toLowerCase() === ownerLogin)
-    : visible;
 
   // Expose targeted reloads so the Projects/Renovate refresh buttons can re-run
   // live sync without a full page reload (US2).
@@ -145,10 +118,9 @@ async function loadAuthenticated(app, token) {
         )
       : undefined;
 
-  // Background enrichment — the repo grid is already visible; badges/PRs fill in.
-  app.setStatus?.("Evaluating compliance, Renovate PRs & workflows…");
+  // Background enrichment — the repo grid is already visible; PRs/workflows fill in.
+  app.setStatus?.("Loading Renovate PRs & workflows…");
   Promise.all([
-    loadCompliance(app, client, ownedVisible, isCurrent).catch(() => {}),
     loadRenovate(app, client, visible, isCurrent).catch(() => {}),
     loadWorkflows(app, client, visible).catch(() => {}),
   ]).then(() => {

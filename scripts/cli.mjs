@@ -7,8 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { createGitHubClient } from "../assets/js/github/client.js";
-import { gatherEvidence, pool } from "../assets/js/github/insights.js";
-import { evaluateRepository } from "../assets/js/compliance/engine.js";
+import { pool } from "../assets/js/github/insights.js";
 import { classifyRenovatePR } from "../assets/js/renovate/classify.js";
 import { RENOVATE_BOT_LOGIN } from "../assets/js/config.js";
 import {
@@ -19,16 +18,15 @@ import {
   SORT_KEYS,
 } from "../assets/js/filter-sort.js";
 
-const COMMANDS = new Set(["summary", "projects", "compliance", "renovate"]);
+const COMMANDS = new Set(["summary", "projects", "renovate"]);
 
 const HELP = `Usage: gh-repo-hub [command] [options]
 
 Read-only GitHub repository insights for the authenticated user.
 
 Commands:
-  summary       Show projects, compliance, and Renovate insights (default)
+  summary       Show projects and Renovate insights (default)
   projects      List repositories
-  compliance    Evaluate repository configuration compliance
   renovate      List open Renovate pull requests
 
 Options:
@@ -167,22 +165,6 @@ function selectRepositories(repositories, options) {
     : repositories.filter((repo) => !repo.archived);
 }
 
-async function collectCompliance(client, repositories) {
-  return pool(repositories, 4, async (repo) => {
-    try {
-      const evidence = repo.isUnmanaged ? {} : await gatherEvidence(client, repo);
-      return { repository: repo.fullName, ...evaluateRepository(repo, evidence, { authenticated: true }) };
-    } catch (error) {
-      return {
-        repository: repo.fullName,
-        status: "Unknown",
-        results: [],
-        error: error instanceof Error ? error.message : "Unable to evaluate repository",
-      };
-    }
-  });
-}
-
 async function collectRenovate(client, repositories, now) {
   const groups = await pool(repositories, 4, async (repo) => {
     const [owner, name] = repo.fullName.split("/");
@@ -218,18 +200,15 @@ export async function collectInsights(options, dependencies = {}) {
 
   const listed = await client.listOwnerRepositories();
   const repositories = selectRepositories(listed.repositories, options);
-  const needsCompliance = options.command === "summary" || options.command === "compliance";
   const needsRenovate = options.command === "summary" || options.command === "renovate";
-  const [compliance, renovate] = await Promise.all([
-    needsCompliance ? collectCompliance(client, repositories) : [],
-    needsRenovate ? collectRenovate(client, repositories, dependencies.now ?? Date.now()) : [],
-  ]);
+  const renovate = needsRenovate
+    ? await collectRenovate(client, repositories, dependencies.now ?? Date.now())
+    : [];
 
   return {
     user: identity.data.login,
     incomplete: listed.incomplete,
     repositories,
-    compliance,
     renovate,
   };
 }
@@ -291,25 +270,14 @@ export async function resolveInsights(options, dependencies = {}) {
 }
 
 export function shapeInsights(insights, options) {
-  const statusByFullName = {};
-  for (const evaluation of insights.compliance) {
-    statusByFullName[evaluation.repository] = evaluation.status;
-  }
-
   let repositories = filterRepos(insights.repositories, options.search || "");
-  repositories = filterByHiddenTags(repositories, options.hide || [], statusByFullName);
+  repositories = filterByHiddenTags(repositories, options.hide || []);
   repositories = sortRepos(repositories, options.sort || "name");
 
   const visible = new Set(repositories.map((repo) => repo.fullName));
-  const complianceByRepo = new Map(
-    insights.compliance.map((evaluation) => [evaluation.repository, evaluation]),
-  );
-  const compliance = repositories
-    .map((repo) => complianceByRepo.get(repo.fullName))
-    .filter(Boolean);
   const renovate = insights.renovate.filter((pull) => visible.has(pull.repository));
 
-  return { ...insights, repositories, compliance, renovate };
+  return { ...insights, repositories, renovate };
 }
 
 export function createPalette(enabled) {
@@ -334,30 +302,6 @@ function paintVisibility(visibility, palette) {
   return visibility;
 }
 
-function paintStatus(status, palette) {
-  switch (status) {
-    case "Compliant":
-      return palette.green(status);
-    case "Deviating":
-      return palette.red(status);
-    case "Warning":
-      return palette.yellow(status);
-    case "Unmanaged":
-    case "Unknown":
-      return palette.dim(status);
-    default:
-      return status;
-  }
-}
-
-function paintResult(status, palette) {
-  const label = status.toUpperCase();
-  if (status === "fail") return palette.red(label);
-  if (status === "warn") return palette.yellow(label);
-  if (status === "pass") return palette.green(label);
-  return palette.dim(label);
-}
-
 function projectLines(repositories, c) {
   const lines = [c.title(`Projects (${repositories.length})`)];
   repositories.forEach((repo, index) => {
@@ -372,19 +316,6 @@ function projectLines(repositories, c) {
     const description = repo.description ? c.dim(` — ${repo.description}`) : "";
     lines.push(`  ${c.bold(repo.fullName)} [${flags}]${description}`);
   });
-  return lines;
-}
-
-function complianceLines(evaluations, c) {
-  const lines = [c.title(`Compliance (${evaluations.length})`)];
-  for (const evaluation of evaluations) {
-    lines.push(`  [${paintStatus(evaluation.status, c)}] ${c.bold(evaluation.repository)}`);
-    for (const result of evaluation.results.filter((item) => item.status !== "pass")) {
-      const detail = result.detail ? c.dim(` — ${result.detail}`) : "";
-      lines.push(`    ${paintResult(result.status, c)} ${result.checkId}${detail}`);
-    }
-    if (evaluation.error) lines.push(`    ${c.dim("UNKNOWN")} — ${evaluation.error}`);
-  }
   return lines;
 }
 
@@ -411,9 +342,6 @@ export function formatInsights(insights, options, palette = createPalette(false)
   }
   if (options.command === "summary" || options.command === "projects") {
     lines.push("", ...projectLines(insights.repositories, palette));
-  }
-  if (options.command === "summary" || options.command === "compliance") {
-    lines.push("", ...complianceLines(insights.compliance, palette));
   }
   if (options.command === "summary" || options.command === "renovate") {
     lines.push("", ...renovateLines(insights.renovate, palette));

@@ -1,4 +1,4 @@
-import { decodeContent } from "../compliance/evidence.js";
+import { decodeContent } from "./client.js";
 import { pool } from "./insights.js";
 import { classifyWorkflow } from "../workflows/classify.js";
 import { parseWorkflowTriggers } from "../workflows/parse-triggers.js";

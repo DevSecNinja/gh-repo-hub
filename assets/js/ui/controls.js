@@ -4,8 +4,6 @@
 export const HIDE_TAGS = [
   { value: "private", label: "Private" },
   { value: "public", label: "Public" },
-  { value: "deviating", label: "Deviating" },
-  { value: "non-deviating", label: "Non-deviating" },
   { value: "unmanaged", label: "Unmanaged" },
   { value: "managed", label: "Managed" },
   { value: "archived", label: "Archived" },

@@ -54,12 +54,10 @@ export function filterRepos(repos, query) {
   });
 }
 
-/** Valid "hide by tag" values (paired opposites across three axes). */
+/** Valid "hide by tag" values (paired opposites across two axes, plus archived). */
 export const HIDE_TAG_VALUES = [
   "private",
   "public",
-  "deviating",
-  "non-deviating",
   "unmanaged",
   "managed",
   "archived",
@@ -67,32 +65,23 @@ export const HIDE_TAG_VALUES = [
 
 /**
  * Hide repositories matching any of the selected tags. A repo is removed when it
- * matches at least one active hide tag. Compliance-based tags (deviating /
- * non-deviating) rely on the per-repo compliance status, which only exists for
- * the authenticated view; repos without a known status are unaffected by those.
+ * matches at least one active hide tag.
  * @param {object[]} repos
  * @param {Iterable<string>} hiddenTags Active tags to hide.
- * @param {Record<string,string>} [statusByFullName] Compliance status per repo.
  * @returns {object[]}
  */
-export function filterByHiddenTags(repos, hiddenTags, statusByFullName = {}) {
+export function filterByHiddenTags(repos, hiddenTags) {
   const hide = hiddenTags instanceof Set ? hiddenTags : new Set(hiddenTags || []);
   if (hide.size === 0) return [...(repos || [])];
   return (repos || []).filter((r) => {
     const isPrivate = r.visibility === "private";
-    const status = statusByFullName[r.fullName];
-    const isUnmanaged =
-      (Array.isArray(r.topics) && r.topics.includes("unmanaged")) || status === "Unmanaged";
+    const isUnmanaged = Array.isArray(r.topics) && r.topics.includes("unmanaged");
 
     if (hide.has("private") && isPrivate) return false;
     if (hide.has("public") && !isPrivate) return false;
     if (hide.has("archived") && r.archived === true) return false;
     if (hide.has("unmanaged") && isUnmanaged) return false;
     if (hide.has("managed") && !isUnmanaged) return false;
-    if (hide.has("deviating") && status === "Deviating") return false;
-    // "non-deviating" = evaluated to a non-deviating status (Compliant / Warning /
-    // Unmanaged); repos without a compliance status are left untouched.
-    if (hide.has("non-deviating") && status && status !== "Deviating") return false;
     return true;
   });
 }
