@@ -35,8 +35,7 @@ jobs:
       mise-version: "2026.12.3"
       # A failing linter fails the run, not only gitleaks.
       lint-fail-on-error: true
-      # This private repo has no GitHub Advanced Security, so disable the
-      # SARIF-uploading security linters (they require code scanning upload).
+      # Re-enable these linters once code scanning can accept their SARIF uploads.
       lint-checkov: false
       lint-trivy: false
       lint-zizmor: false
