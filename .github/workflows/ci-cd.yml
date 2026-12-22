@@ -16,8 +16,9 @@ on:
     paths-ignore:
       - "**.md"
   schedule:
-    # Daily refresh so newly created/updated public repos appear without a push.
-    - cron: "0 6 * * *"
+    # Weekly refresh on Monday at ~03:17 CET (04:17 CEST).
+    # A qualifying push to main or a manual workflow_dispatch still refreshes immediately.
+    - cron: "17 2 * * 1"
   workflow_dispatch:
 
 permissions:
