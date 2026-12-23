@@ -24,32 +24,6 @@ permissions:
   contents: read
 
 jobs:
-  lint:
-    if: github.event_name != 'schedule' && github.event.action != 'closed'
-    uses: DevSecNinja/.github/.github/workflows/lint.yml@be4ad185104ac024876f6a1db398786a5511d435 # v6.1.0
-    permissions:
-      contents: read
-      security-events: write
-    with:
-      # renovate: datasource=github-releases depName=jdx/mise
-      mise-version: "2026.12.3"
-      # A failing linter fails the run, not only gitleaks.
-      lint-fail-on-error: true
-      # This private repo has no GitHub Advanced Security, so disable the
-      # SARIF-uploading security linters (they require code scanning upload).
-      lint-checkov: false
-      lint-trivy: false
-      lint-zizmor: false
-      # Disable the formatting linters: they only fail on vendored Spec Kit
-      # files under .specify/ (its .md templates and bash/*.sh scripts), which
-      # must not be reformatted. YAML is still covered by yamllint + actionlint,
-      # and secrets by gitleaks. Re-enable once .specify/** is excluded upstream
-      # in the shared config-sync dprint/yamlfmt configs.
-      lint-dprint: false
-      lint-yamlfmt: false
-      lint-shfmt: false
-      lint-shellcheck: false
-
   pages:
     uses: DevSecNinja/.github/.github/workflows/pages.yml@be4ad185104ac024876f6a1db398786a5511d435 # v6.1.0
     permissions:

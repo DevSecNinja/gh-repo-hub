@@ -68,7 +68,7 @@ signed-in user's own private repos — MUST be preserved.
   own repositories automatically. The mechanics live in the plan and
   `contracts/pat-auth.md`.
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Signing in to reveal your own private repositories (Priority: P1)
 
@@ -221,7 +221,7 @@ open-PR counts are shown.
   retrieved, the dashboard shows what it can and clearly indicates incomplete
   results rather than failing entirely.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -332,7 +332,7 @@ open-PR counts are shown.
   or partial access), the dashboard MUST show the data it can and clearly indicate
   that results are incomplete rather than failing entirely.
 
-### Key Entities *(include if feature involves data)*
+### Key Entities _(include if feature involves data)_
 
 - **Repository (private + public)**: A non-archived repository — the owner's public
   repositories (from the snapshot) plus, when authenticated, the signed-in user's own
@@ -361,7 +361,7 @@ open-PR counts are shown.
   browser restarts until sign-out or GitHub-side expiry/revocation. There is no
   app-tracked expiry; a `401` from GitHub is treated as "re-enter token" (see FR-203).
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 

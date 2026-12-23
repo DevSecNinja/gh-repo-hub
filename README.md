@@ -27,11 +27,11 @@ Signing in unlocks an owner/private view **on top of** the public showcase, all
 strictly read-only:
 
 - **Your private repos**: paste a **fine-grained, read-only Personal Access Token**
-  to additionally see your own *private*, non-archived repositories. The token is
+  to additionally see your own _private_, non-archived repositories. The token is
   stored only in your browser's `localStorage` (persists across reloads/restarts
   until you sign out or the token expires/is revoked) and is sent only to the GitHub
-  API. GitHub scopes the token to *you*, so a different user pasting their own token
-  only ever sees *their own* repos — never anyone else's.
+  API. GitHub scopes the token to _you_, so a different user pasting their own token
+  only ever sees _their own_ repos — never anyone else's.
 - **Renovate PR command-center**: aggregates all open `renovate[bot]` PRs across your
   repos with **"needs action"** (not auto-merge and open > 7 days) and **"auto-merge"**
   (`[automerge]` title prefix) filters plus per-repo counts.
@@ -90,17 +90,20 @@ the running app.
 
 ## Deployment
 
-Deployed via the reusable `DevSecNinja/.github` `pages.yml` workflow to
-**Cloudflare Pages** from a single combined
-[`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) (lint + test +
-build + deploy + release-please). The site is fully static — there is no backend to
-deploy.
+[CI/CD](.github/workflows/ci-cd.yml) tests and builds the static site, deploys it
+via the reusable `DevSecNinja/.github` `pages.yml` workflow to **Cloudflare Pages**,
+and runs release-please. There is no backend to deploy.
+
+[Lint](.github/workflows/lint.yml) runs on pull requests and pushes to `main`,
+including Markdown-only changes. Gitleaks checks the pull request's own commits.
+[Secret scan](.github/workflows/secret-scan.yml) scans the full history on pushes
+to `main`, weekly and on demand, and uploads the results to GitHub code scanning.
 
 ### Required repository configuration
 
 - **Secrets**: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`,
-  `RELEASE_PLEASE_APP_PRIVATE_KEY`.
-- **Variables**: `RELEASE_PLEASE_APP_ID`.
+  `AUTOMATION_APP_PRIVATE_KEY`.
+- **Variables**: `AUTOMATION_APP_ID`.
 
 There are **no auth deploy secrets** — authentication uses a token you supply at
 runtime, held only in your browser.
@@ -112,12 +115,12 @@ Create a **fine-grained** personal access token
 scoped to your own account with **read-only** repository permissions and **no write
 scopes**:
 
-| Repository permission | Access | Used for |
-|-----------------------|--------|----------|
-| Metadata | Read-only | Repo list, names, topics, visibility, homepage |
-| Contents | Read-only | Workflow trigger parsing (reads workflow files) |
-| Actions | Read-only | Workflow inventory and latest-run status |
-| Pull requests | Read-only | Renovate PR command-center |
+| Repository permission | Access    | Used for                                        |
+| --------------------- | --------- | ----------------------------------------------- |
+| Metadata              | Read-only | Repo list, names, topics, visibility, homepage  |
+| Contents              | Read-only | Workflow trigger parsing (reads workflow files) |
+| Actions               | Read-only | Workflow inventory and latest-run status        |
+| Pull requests         | Read-only | Renovate PR command-center                      |
 
 Paste the token into the app's sign-in control. It is stored only in your browser's
 `localStorage` and sent only to `api.github.com`. Revoke it any time on GitHub;
@@ -132,3 +135,7 @@ authenticated features in
 [`specs/002-authenticated-features/`](specs/002-authenticated-features/) — each with
 `spec.md`, `plan.md`, `research.md`, `data-model.md`, `contracts/`, `quickstart.md`,
 and `tasks.md`. The project constitution is in `.specify/memory/constitution.md`.
+
+## License
+
+[MIT](LICENSE).
