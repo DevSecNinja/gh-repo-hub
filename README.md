@@ -105,8 +105,8 @@ deploy.
 ### Required repository configuration
 
 - **Secrets**: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`,
-  `RELEASE_PLEASE_APP_PRIVATE_KEY`.
-- **Variables**: `RELEASE_PLEASE_APP_ID`.
+  `AUTOMATION_APP_PRIVATE_KEY`.
+- **Variables**: `AUTOMATION_APP_ID`.
 
 There are **no auth deploy secrets** — authentication uses a token you supply at
 runtime, held only in your browser.
@@ -142,3 +142,7 @@ authenticated features in
 [`specs/002-authenticated-features/`](specs/002-authenticated-features/) — each with
 `spec.md`, `plan.md`, `research.md`, `data-model.md`, `contracts/`, `quickstart.md`,
 and `tasks.md`. The project constitution is in `.specify/memory/constitution.md`.
+
+## License
+
+[MIT](LICENSE).
