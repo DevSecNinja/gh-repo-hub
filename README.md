@@ -96,11 +96,14 @@ the running app.
 
 ## Deployment
 
-Deployed via the reusable `DevSecNinja/.github` `pages.yml` workflow to
-**Cloudflare Pages** from a single combined
-[`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) (lint + test +
-build + deploy + release-please). The site is fully static — there is no backend to
-deploy.
+[CI/CD](.github/workflows/ci-cd.yml) tests and builds the static site, deploys it
+via the reusable `DevSecNinja/.github` `pages.yml` workflow to **Cloudflare Pages**,
+and runs release-please. There is no backend to deploy.
+
+[Lint](.github/workflows/lint.yml) runs on pull requests and pushes to `main`,
+including Markdown-only changes. Gitleaks checks the pull request's own commits.
+[Secret scan](.github/workflows/secret-scan.yml) scans the full history on pushes
+to `main`, weekly and on demand, and uploads the results to GitHub code scanning.
 
 ### Required repository configuration
 
