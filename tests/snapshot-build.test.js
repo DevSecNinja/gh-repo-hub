@@ -99,7 +99,6 @@ describe("buildSnapshot", () => {
     const repo = snapshot.repositories.find((r) => r.name === "public-app");
     expect(repo.stars).toBe(42);
     expect(repo.language).toBe("JavaScript");
-    expect(repo.license).toBe("MIT");
     expect(repo.isFork).toBe(true);
     expect(isUnmanaged(repo.topics)).toBe(true);
   });

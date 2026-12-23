@@ -32,11 +32,6 @@ strictly read-only:
   until you sign out or the token expires/is revoked) and is sent only to the GitHub
   API. GitHub scopes the token to _you_, so a different user pasting their own token
   only ever sees _their own_ repos — never anyone else's.
-- **Configuration compliance**: each non-`unmanaged` repo shows a rolled-up badge
-  (`Compliant` / `Warning` / `Deviating` / `Unmanaged`) that expands to the
-  individual pass/warn/fail/unknown checks (Renovate config, config-sync freshness,
-  CODEOWNERS, CI/CD, devcontainer, branch protection, security alerts, …). Compliance
-  is computed **client-side at view time**; private data is never persisted.
 - **Renovate PR command-center**: aggregates all open `renovate[bot]` PRs across your
   repos with **"needs action"** (not auto-merge and open > 7 days) and **"auto-merge"**
   (`[automerge]` title prefix) filters plus per-repo counts.
@@ -56,27 +51,26 @@ the deployable `dist/` and stamps the service-worker `__BUILD_ID__`.
 
 The authenticated features layer on top: after the public-first first paint,
 `assets/js/auth/init.js` renders the sign-in control and — once you paste a valid
-token — loads your private repos, computes compliance client-side, and populates the
-Renovate command-center, all in memory only. There is no backend.
+token — loads your private repos, populates the Renovate command-center, and loads
+the workflow inventory, all in memory only. There is no backend.
 
 ## CLI
 
-The dependency-free Node.js CLI provides the same authenticated repository,
-compliance, and Renovate insights in a terminal. It uses `GH_TOKEN` or
+The dependency-free Node.js CLI provides the same authenticated repository and
+Renovate insights in a terminal. It uses `GH_TOKEN` or
 `GITHUB_TOKEN` when set, otherwise it reuses your existing GitHub CLI
 authentication through `gh auth token`.
 
 ```bash
 npm run cli -- --help
 npm run cli                         # all insights
-npm run cli -- compliance           # compliance checks
 npm run cli -- renovate --json      # machine-readable Renovate insights
 npm run cli -- projects --repo DevSecNinja/gh-repo-hub
 ```
 
 After installing the package, the equivalent executable is `gh-repo-hub`.
 All GitHub API requests are read-only. Use a token with the read permissions
-listed below; checks without sufficient access are reported as unknown.
+listed below.
 
 ## Local development
 
@@ -121,21 +115,17 @@ Create a **fine-grained** personal access token
 scoped to your own account with **read-only** repository permissions and **no write
 scopes**:
 
-| Repository permission  | Access    | Used for                                       |
-| ---------------------- | --------- | ---------------------------------------------- |
-| Metadata               | Read-only | Repo list, names, topics, visibility, homepage |
-| Contents               | Read-only | Compliance file-presence checks                |
-| Actions                | Read-only | Workflow inventory and latest-run status       |
-| Pull requests          | Read-only | Renovate PR command-center                     |
-| Administration         | Read-only | Branch-protection check                        |
-| Dependabot alerts      | Read-only | Security-alerts check                          |
-| Secret scanning alerts | Read-only | Security-alerts check                          |
+| Repository permission | Access    | Used for                                        |
+| --------------------- | --------- | ----------------------------------------------- |
+| Metadata              | Read-only | Repo list, names, topics, visibility, homepage  |
+| Contents              | Read-only | Workflow trigger parsing (reads workflow files) |
+| Actions               | Read-only | Workflow inventory and latest-run status        |
+| Pull requests         | Read-only | Renovate PR command-center                      |
 
 Paste the token into the app's sign-in control. It is stored only in your browser's
 `localStorage` and sent only to `api.github.com`. Revoke it any time on GitHub;
-the app treats a rejected token as "sign in again". Checks whose permission you omit
-degrade to _unknown_ rather than failing. If Actions access is omitted, Workflows shows
-a retryable unavailable state instead of crashing.
+the app treats a rejected token as "sign in again". If Actions access is omitted,
+Workflows shows a retryable unavailable state instead of crashing.
 
 ## Spec-driven workflow
 

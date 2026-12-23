@@ -42,42 +42,6 @@ globalThis.fetch = async (input, init = {}) => {
       : json({ login: "DevSecNinja" });
   }
   if (path === "/user/repos") return json(repositories);
-  if (path.endsWith("/git/trees/main")) {
-    return json({
-      tree: [
-        { path: "renovate.json5" },
-        { path: ".github/CODEOWNERS" },
-        { path: "README.md" },
-        { path: ".github/workflows/config-sync.yml" },
-        { path: ".github/workflows/lint.yml" },
-        { path: ".github/workflows/test.yml" },
-        { path: ".github/workflows/release-please.yml" },
-        { path: ".github/workflows/ci-cd.yml" },
-        { path: ".devcontainer/devcontainer.json" },
-      ],
-    });
-  }
-  if (path.endsWith("/contents/renovate.json5")) {
-    return json({
-      content: Buffer.from('{ extends: ["github>DevSecNinja/.github"] }').toString("base64"),
-    });
-  }
-  if (path.endsWith("/contents/.devcontainer/devcontainer.json")) {
-    return json({
-      content: Buffer.from(
-        '{ image: "ghcr.io/devsecninja/dotfiles-devcontainer@sha256:abc" }',
-      ).toString("base64"),
-    });
-  }
-  if (path.includes("/contents/")) return json({ message: "Not Found" }, 404);
-  if (path.endsWith("/actions/workflows/config-sync.yml/runs")) {
-    return json({ workflow_runs: [{ created_at: new Date().toISOString() }] });
-  }
-  if (path.endsWith("/issues")) return json([{ title: "Dependency Dashboard" }]);
-  if (path.endsWith("/branches/main/protection")) return json({ required_status_checks: {} });
-  if (path.endsWith("/dependabot/alerts") || path.endsWith("/secret-scanning/alerts")) {
-    return json([]);
-  }
   if (path.endsWith("/pulls")) {
     return json([
       {

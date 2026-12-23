@@ -7,9 +7,6 @@
 /** GitHub REST API base for live authenticated read-only reads. */
 export const GITHUB_API_BASE = "https://api.github.com";
 
-/** Compliance checks that require an authenticated session to evaluate. */
-export const AUTH_GATED_CHECK_IDS = ["branch-protection", "security-alerts"];
-
 /** Renovate's bot author login. */
 export const RENOVATE_BOT_LOGIN = "renovate[bot]";
 

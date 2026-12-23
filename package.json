@@ -17,9 +17,6 @@
     "test:watch": "vitest",
     "cli": "node scripts/cli.mjs"
   },
-  "dependencies": {
-    "json5": "2.2.3"
-  },
   "devDependencies": {
     "@resvg/resvg-js": "2.6.2",
     "ajv": "8.20.0",

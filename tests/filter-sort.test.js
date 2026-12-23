@@ -69,55 +69,35 @@ describe("filterByHiddenTags", () => {
     { name: "priv-managed", fullName: "o/priv-managed", topics: [], visibility: "private" },
     { name: "pub-unmanaged", fullName: "o/pub-unmanaged", topics: ["unmanaged"] },
   ];
-  const status = {
-    "o/pub-managed": "Deviating",
-    "o/priv-managed": "Compliant",
-    "o/pub-unmanaged": "Unmanaged",
-  };
 
   it("returns all repos when no tags are hidden", () => {
-    expect(filterByHiddenTags(tagged, [], status).length).toBe(3);
-    expect(filterByHiddenTags(tagged, new Set(), status).length).toBe(3);
+    expect(filterByHiddenTags(tagged, []).length).toBe(3);
+    expect(filterByHiddenTags(tagged, new Set()).length).toBe(3);
   });
 
   it("hides private and public repos by visibility", () => {
-    expect(filterByHiddenTags(tagged, ["private"], status).map((r) => r.name)).toEqual([
+    expect(filterByHiddenTags(tagged, ["private"]).map((r) => r.name)).toEqual([
       "pub-managed",
       "pub-unmanaged",
     ]);
-    expect(filterByHiddenTags(tagged, ["public"], status).map((r) => r.name)).toEqual([
+    expect(filterByHiddenTags(tagged, ["public"]).map((r) => r.name)).toEqual([
       "priv-managed",
     ]);
   });
 
-  it("hides unmanaged (topic or status) and managed repos", () => {
-    expect(filterByHiddenTags(tagged, ["unmanaged"], status).map((r) => r.name)).toEqual([
+  it("hides unmanaged (by topic) and managed repos", () => {
+    expect(filterByHiddenTags(tagged, ["unmanaged"]).map((r) => r.name)).toEqual([
       "pub-managed",
       "priv-managed",
     ]);
-    expect(filterByHiddenTags(tagged, ["managed"], status).map((r) => r.name)).toEqual([
+    expect(filterByHiddenTags(tagged, ["managed"]).map((r) => r.name)).toEqual([
       "pub-unmanaged",
     ]);
-  });
-
-  it("hides deviating and non-deviating repos by compliance status", () => {
-    expect(filterByHiddenTags(tagged, ["deviating"], status).map((r) => r.name)).toEqual([
-      "priv-managed",
-      "pub-unmanaged",
-    ]);
-    // non-deviating = a known status that isn't Deviating (Compliant, Unmanaged…)
-    expect(filterByHiddenTags(tagged, ["non-deviating"], status).map((r) => r.name)).toEqual([
-      "pub-managed",
-    ]);
-  });
-
-  it("leaves compliance-based tags inert when no status is known (signed out)", () => {
-    expect(filterByHiddenTags(tagged, ["deviating", "non-deviating"], {}).length).toBe(3);
   });
 
   it("removes a repo matching any one of several hidden tags", () => {
     expect(
-      filterByHiddenTags(tagged, ["private", "unmanaged"], status).map((r) => r.name),
+      filterByHiddenTags(tagged, ["private", "unmanaged"]).map((r) => r.name),
     ).toEqual(["pub-managed"]);
   });
 
@@ -126,16 +106,14 @@ describe("filterByHiddenTags", () => {
       { name: "active", fullName: "o/active", topics: [], archived: false },
       { name: "old", fullName: "o/old", topics: [], archived: true },
     ];
-    expect(filterByHiddenTags(repos, ["archived"], {}).map((r) => r.name)).toEqual(["active"]);
-    expect(filterByHiddenTags(repos, [], {}).length).toBe(2);
+    expect(filterByHiddenTags(repos, ["archived"]).map((r) => r.name)).toEqual(["active"]);
+    expect(filterByHiddenTags(repos, []).length).toBe(2);
   });
 
   it("exposes the supported hide-tag values", () => {
     expect(HIDE_TAG_VALUES).toEqual([
       "private",
       "public",
-      "deviating",
-      "non-deviating",
       "unmanaged",
       "managed",
       "archived",

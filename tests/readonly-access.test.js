@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createGitHubClient } from "../assets/js/github/client.js";
+import { createGitHubClient, decodeContent } from "../assets/js/github/client.js";
 
 // SC-206 / FR-204: prove the live authenticated client is strictly READ-ONLY.
 // Drive every request path and assert (a) every issued HTTP request uses GET and
@@ -27,18 +27,12 @@ describe("read-only GitHub client (SC-206)", () => {
       apiBase: "https://api.github.test",
     });
 
-    // Exercise the full read surface (repos, files/trees, PRs, protection, alerts).
+    // Exercise the full read surface (repos, files, workflows, PRs).
     await client.listOwnerRepositories();
-    await client.getRepoTree("o", "r", "main");
-    await client.getFileContent("o", "r", "renovate.json5");
+    await client.getFileContent("o", "r", ".github/workflows/ci.yml");
     await client.listWorkflows("o", "r");
     await client.listWorkflowInventory("o", "r");
-    await client.getLatestWorkflowRun("o", "r", "config-sync.yml");
     await client.getWorkflowRunSummary("o", "r", 42);
-    await client.listIssues("o", "r");
-    await client.getBranchProtection("o", "r", "main");
-    await client.getDependabotAlerts("o", "r");
-    await client.getSecretScanningAlerts("o", "r");
     await client.listOpenPullRequests("o", "r");
 
     expect(calls.length).toBeGreaterThan(0);
@@ -66,9 +60,8 @@ describe("read-only GitHub client (SC-206)", () => {
       headers: { get: () => null },
     });
     const client = createGitHubClient({ token: "ghu_readonly", fetchImpl: deny });
-    await expect(client.getBranchProtection("o", "r", "main")).resolves.not.toThrow;
-    const protection = await client.getBranchProtection("o", "r", "main");
-    expect(protection).toBeNull();
+    await expect(client.getFileContent("o", "r", ".github/workflows/ci.yml")).resolves.toBeNull();
+    await expect(client.listWorkflows("o", "r")).resolves.toEqual([]);
     await expect(client.listWorkflowInventory("o", "r")).resolves.toEqual({
       workflows: [],
       incomplete: true,
@@ -106,5 +99,17 @@ describe("read-only GitHub client (SC-206)", () => {
       unavailable: true,
     });
     expect(unauthorizedCalls).toBe(2);
+  });
+});
+
+describe("decodeContent", () => {
+  it("decodes a base64 Contents API payload", () => {
+    const encoded = Buffer.from("hello world", "utf-8").toString("base64");
+    expect(decodeContent({ content: encoded, encoding: "base64" })).toBe("hello world");
+  });
+
+  it("returns null for missing content", () => {
+    expect(decodeContent(null)).toBeNull();
+    expect(decodeContent({})).toBeNull();
   });
 });

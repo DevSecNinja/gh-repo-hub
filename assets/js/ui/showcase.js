@@ -7,22 +7,14 @@ import { renderEmptyState } from "./states.js";
  * @param {Element|null} countEl
  * @param {object[]} repos Already sorted/filtered repositories.
  * @param {string} [query] Current search query (affects the empty message).
- * @param {object} [options]
- * @param {(repo: object) => object} [options.badgeFor] Optional per-repo compliance evaluation object.
  */
-export function renderShowcase(gridEl, countEl, repos, query = "", options = {}) {
+export function renderShowcase(gridEl, countEl, repos, query = "") {
   const list = repos || [];
-  const badgeFor = typeof options.badgeFor === "function" ? options.badgeFor : null;
   gridEl.innerHTML =
     list.length === 0
       ? renderEmptyState(query)
       : list
-          .map((repo) =>
-            renderRepoCard(repo, {
-              private: repo.visibility === "private",
-              compliance: badgeFor ? badgeFor(repo) : null,
-            }),
-          )
+          .map((repo) => renderRepoCard(repo, { private: repo.visibility === "private" }))
           .join("");
 
   if (countEl) {
