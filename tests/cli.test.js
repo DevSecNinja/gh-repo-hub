@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { mkdtemp, rm } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import {
@@ -227,6 +228,34 @@ describe("CLI caching", () => {
       expect(warm.cachedAt).toBe(written);
       expect(warm.insights.user).toBe("DevSecNinja");
       expect(second.listOwnerRepositories).not.toHaveBeenCalled();
+    });
+  });
+
+  it("ignores an unexpired summary cached before compliance was removed", async () => {
+    await withCacheDir(async ({ env }) => {
+      const now = Date.parse("2026-07-22T00:00:00Z");
+      const oldKey = JSON.stringify({ command: "summary", repo: null, includeArchived: false });
+      const hash = createHash("sha256").update(oldKey).digest("hex").slice(0, 16);
+      const legacy = {
+        cachedAt: now - 60_000,
+        insights: {
+          user: "DevSecNinja",
+          incomplete: false,
+          repositories: [repository({ license: "MIT", defaultBranch: "main" })],
+          compliance: [{ repository: "DevSecNinja/gh-repo-hub" }],
+          renovate: [],
+        },
+      };
+      await writeFile(path.join(env.GH_REPO_HUB_CACHE_DIR, `insights-${hash}.json`), JSON.stringify(legacy));
+
+      const fresh = client();
+      const result = await resolveInsights(parseArgs(["summary", "--json"]), {
+        token: "t", client: fresh, env, now,
+      });
+      expect(result.cachedAt).toBeNull();
+      expect(fresh.listOwnerRepositories).toHaveBeenCalledTimes(1);
+      expect(result.insights).not.toHaveProperty("compliance");
+      expect(result.insights.repositories).toEqual([repository()]);
     });
   });
 

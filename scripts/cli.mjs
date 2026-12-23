@@ -213,6 +213,8 @@ export async function collectInsights(options, dependencies = {}) {
   };
 }
 
+// Bump when the cached insights contract changes incompatibly.
+const CACHE_SCHEMA_VERSION = 2;
 const CACHE_TTL_MS = 60 * 60 * 1000;
 
 export function cacheDirectory({ env = process.env, homedir = os.homedir } = {}) {
@@ -222,6 +224,7 @@ export function cacheDirectory({ env = process.env, homedir = os.homedir } = {})
 
 function cacheFileName(options) {
   const key = JSON.stringify({
+    version: CACHE_SCHEMA_VERSION,
     command: options.command,
     repo: options.repo,
     includeArchived: options.includeArchived,
