@@ -1,6 +1,6 @@
 ---
-
-## description: "Task list for Authenticated Features (fine-grained PAT — Phase 2)"
+description: "Task list for Authenticated Features (fine-grained PAT — Phase 2)"
+---
 
 # Tasks: Authenticated Features (fine-grained PAT — Phase 2)
 
