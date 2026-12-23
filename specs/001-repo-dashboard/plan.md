@@ -45,15 +45,15 @@ one view (showcase).
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-checked after Phase 1 design.*
+_GATE: Must pass before Phase 0 research. Re-checked after Phase 1 design._
 
-| Principle | Status | Notes |
-|-----------|--------|-------|
-| I. Spec-Driven Development | ✅ Pass | constitution → specify → clarify → plan followed. |
-| II. Static-First & Serverless | ✅ Pass | Fully static PWA on Cloudflare Pages; **no backend/Worker in v1** (the OAuth-Worker exception is unused; Phase 2 auth will be re-evaluated via a new spec/plan cycle). |
-| III. Minimal, Trusted Dependencies | ✅ Pass | Zero runtime deps; dev-only `vitest`/`wrangler`, pinned & Renovate-managed. |
+| Principle                                 | Status  | Notes                                                                                                                                                                    |
+| ----------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| I. Spec-Driven Development                | ✅ Pass | constitution → specify → clarify → plan followed.                                                                                                                        |
+| II. Static-First & Serverless             | ✅ Pass | Fully static PWA on Cloudflare Pages; **no backend/Worker in v1** (the OAuth-Worker exception is unused; Phase 2 auth will be re-evaluated via a new spec/plan cycle).   |
+| III. Minimal, Trusted Dependencies        | ✅ Pass | Zero runtime deps; dev-only `vitest`/`wrangler`, pinned & Renovate-managed.                                                                                              |
 | IV. Least-Privilege, Privacy-Aware Access | ✅ Pass | v1 exposes only public data with no token at all — the strongest possible least-privilege posture. Private access is deferred to a GitHub App (fine-grained, read-only). |
-| V. Quality Gates & Conventional Workflow | ✅ Pass | vitest, Conventional Commits, spaces, `mise`, single `ci-cd.yml`, Renovate preset, release-please via `RELEASE_PLEASE_APP_ID`/`RELEASE_PLEASE_APP_PRIVATE_KEY`. |
+| V. Quality Gates & Conventional Workflow  | ✅ Pass | vitest, Conventional Commits, spaces, `mise`, single `ci-cd.yml`, Renovate preset, release-please via `RELEASE_PLEASE_APP_ID`/`RELEASE_PLEASE_APP_PRIVATE_KEY`.          |
 
 **Post-Phase-1 re-check**: ✅ All pass. No Complexity Tracking entries required —
 the earlier OAuth `repo`-scope tension is eliminated by deferring authenticated

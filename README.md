@@ -27,11 +27,11 @@ Signing in unlocks an owner/private view **on top of** the public showcase, all
 strictly read-only:
 
 - **Your private repos**: paste a **fine-grained, read-only Personal Access Token**
-  to additionally see your own *private*, non-archived repositories. The token is
+  to additionally see your own _private_, non-archived repositories. The token is
   stored only in your browser's `localStorage` (persists across reloads/restarts
   until you sign out or the token expires/is revoked) and is sent only to the GitHub
-  API. GitHub scopes the token to *you*, so a different user pasting their own token
-  only ever sees *their own* repos — never anyone else's.
+  API. GitHub scopes the token to _you_, so a different user pasting their own token
+  only ever sees _their own_ repos — never anyone else's.
 - **Configuration compliance**: each non-`unmanaged` repo shows a rolled-up badge
   (`Compliant` / `Warning` / `Deviating` / `Unmanaged`) that expands to the
   individual pass/warn/fail/unknown checks (Renovate config, config-sync freshness,
@@ -96,11 +96,14 @@ the running app.
 
 ## Deployment
 
-Deployed via the reusable `DevSecNinja/.github` `pages.yml` workflow to
-**Cloudflare Pages** from a single combined
-[`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) (lint + test +
-build + deploy + release-please). The site is fully static — there is no backend to
-deploy.
+[CI/CD](.github/workflows/ci-cd.yml) tests and builds the static site, deploys it
+via the reusable `DevSecNinja/.github` `pages.yml` workflow to **Cloudflare Pages**,
+and runs release-please. There is no backend to deploy.
+
+[Lint](.github/workflows/lint.yml) runs on pull requests and pushes to `main`,
+including Markdown-only changes. Gitleaks checks the pull request's own commits.
+[Secret scan](.github/workflows/secret-scan.yml) scans the full history on pushes
+to `main`, weekly and on demand, and uploads the results to GitHub code scanning.
 
 ### Required repository configuration
 
@@ -118,20 +121,20 @@ Create a **fine-grained** personal access token
 scoped to your own account with **read-only** repository permissions and **no write
 scopes**:
 
-| Repository permission | Access | Used for |
-|-----------------------|--------|----------|
-| Metadata | Read-only | Repo list, names, topics, visibility, homepage |
-| Contents | Read-only | Compliance file-presence checks |
-| Actions | Read-only | Workflow inventory and latest-run status |
-| Pull requests | Read-only | Renovate PR command-center |
-| Administration | Read-only | Branch-protection check |
-| Dependabot alerts | Read-only | Security-alerts check |
-| Secret scanning alerts | Read-only | Security-alerts check |
+| Repository permission  | Access    | Used for                                       |
+| ---------------------- | --------- | ---------------------------------------------- |
+| Metadata               | Read-only | Repo list, names, topics, visibility, homepage |
+| Contents               | Read-only | Compliance file-presence checks                |
+| Actions                | Read-only | Workflow inventory and latest-run status       |
+| Pull requests          | Read-only | Renovate PR command-center                     |
+| Administration         | Read-only | Branch-protection check                        |
+| Dependabot alerts      | Read-only | Security-alerts check                          |
+| Secret scanning alerts | Read-only | Security-alerts check                          |
 
 Paste the token into the app's sign-in control. It is stored only in your browser's
 `localStorage` and sent only to `api.github.com`. Revoke it any time on GitHub;
 the app treats a rejected token as "sign in again". Checks whose permission you omit
-degrade to *unknown* rather than failing. If Actions access is omitted, Workflows shows
+degrade to _unknown_ rather than failing. If Actions access is omitted, Workflows shows
 a retryable unavailable state instead of crashing.
 
 ## Spec-driven workflow

@@ -1,0 +1,33 @@
+---
+name: Lint
+
+on:
+  pull_request:
+  # Code scanning uses main as the baseline for pull requests.
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint:
+    uses: DevSecNinja/.github/.github/workflows/lint.yml@be4ad185104ac024876f6a1db398786a5511d435 # v6.1.0
+    permissions:
+      contents: read
+      security-events: write
+    with:
+      # renovate: datasource=github-releases depName=jdx/mise
+      mise-version: "2026.12.3"
+      lint-fail-on-error: true
+      lint-zizmor-blocking: true
+      # Only secret-scan.yml uploads gitleaks/history on pushes to main.
+      upload-gitleaks-history: false
+      # Exclude vendored Spec Kit scripts, as dprint and yamlfmt already do.
+      lint-shellcheck-exclude: ".specify/*"
+      lint-shfmt-exclude: ".specify/*"
