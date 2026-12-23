@@ -42,7 +42,7 @@ PR command-center are **deferred to Phase 2 (GitHub App)** — captured in the
   if a lint or test workflow is missing; warn if a release-please or `ci-cd.yml`
   workflow is missing.
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Public project showcase (Priority: P1)
 
@@ -86,7 +86,7 @@ authentication is required or offered.
   freshness is not guaranteed.
 - **Repository with no homepage**: No site link is rendered; not an error.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements (v1)
 
@@ -145,7 +145,7 @@ authentication is required or offered.
   generated-at timestamp; owner profile; list of public repositories (no
   compliance data).
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 

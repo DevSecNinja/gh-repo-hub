@@ -17,11 +17,11 @@ exchange.
 
 ## Configuration (Worker environment)
 
-| Variable | Description |
-|----------|-------------|
-| `GITHUB_CLIENT_ID` | OAuth App client id (also embedded in the SPA for the redirect) |
-| `GITHUB_CLIENT_SECRET` | OAuth App client secret (secret binding; never sent to browser) |
-| `ALLOWED_ORIGIN` | Exact origin allowed via CORS (the Pages production/preview URL) |
+| Variable               | Description                                                      |
+| ---------------------- | ---------------------------------------------------------------- |
+| `GITHUB_CLIENT_ID`     | OAuth App client id (also embedded in the SPA for the redirect)  |
+| `GITHUB_CLIENT_SECRET` | OAuth App client secret (secret binding; never sent to browser)  |
+| `ALLOWED_ORIGIN`       | Exact origin allowed via CORS (the Pages production/preview URL) |
 
 ## Endpoint: `POST /api/oauth/token`
 
@@ -35,6 +35,7 @@ exchange.
 ```
 
 **Behaviour**:
+
 - Validates `Origin` against `ALLOWED_ORIGIN`; rejects otherwise (403).
 - Calls `POST https://github.com/login/oauth/access_token` with client id/secret
   and `code`.
@@ -52,11 +53,11 @@ exchange.
 
 **Error responses**:
 
-| Status | Condition | Body |
-|--------|-----------|------|
-| 400 | Missing/invalid `code` or `redirect_uri` | `{ "error": "invalid_request" }` |
-| 403 | Origin not allowed | `{ "error": "forbidden" }` |
-| 502 | GitHub token endpoint failure | `{ "error": "upstream_error" }` |
+| Status | Condition                                | Body                             |
+| ------ | ---------------------------------------- | -------------------------------- |
+| 400    | Missing/invalid `code` or `redirect_uri` | `{ "error": "invalid_request" }` |
+| 403    | Origin not allowed                       | `{ "error": "forbidden" }`       |
+| 502    | GitHub token endpoint failure            | `{ "error": "upstream_error" }`  |
 
 ## Security requirements
 

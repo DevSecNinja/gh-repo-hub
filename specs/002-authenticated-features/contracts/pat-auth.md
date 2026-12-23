@@ -87,14 +87,14 @@ application/vnd.github+json`). No request body.
 The user MUST create a **fine-grained** PAT scoped to their own account with
 **read-only** repository permissions and **no write scopes**. Select exactly:
 
-| Fine-grained permission | Access | Used for |
-|-------------------------|--------|----------|
-| Repository → **Metadata** | Read-only | Repo list, names, topics, visibility, homepage, license, language (mandatory base permission) |
-| Repository → **Contents** | Read-only | File-presence checks (renovate config, CODEOWNERS, README, LICENSE, devcontainer, workflow files) |
-| Repository → **Pull requests** | Read-only | Renovate PR command-center (open PRs, titles, ages) |
-| Repository → **Administration** | Read-only | Branch-protection check (auth-gated) |
-| Repository → **Dependabot alerts** | Read-only | Security-alerts check (auth-gated) |
-| Repository → **Secret scanning alerts** | Read-only | Security-alerts check (auth-gated) |
+| Fine-grained permission                 | Access    | Used for                                                                                          |
+| --------------------------------------- | --------- | ------------------------------------------------------------------------------------------------- |
+| Repository → **Metadata**               | Read-only | Repo list, names, topics, visibility, homepage, license, language (mandatory base permission)     |
+| Repository → **Contents**               | Read-only | File-presence checks (renovate config, CODEOWNERS, README, LICENSE, devcontainer, workflow files) |
+| Repository → **Pull requests**          | Read-only | Renovate PR command-center (open PRs, titles, ages)                                               |
+| Repository → **Administration**         | Read-only | Branch-protection check (auth-gated)                                                              |
+| Repository → **Dependabot alerts**      | Read-only | Security-alerts check (auth-gated)                                                                |
+| Repository → **Secret scanning alerts** | Read-only | Security-alerts check (auth-gated)                                                                |
 
 No write, delete, or admin-write permissions are ever requested. Auth-gated checks
 whose permission is absent degrade to `unknown` ("insufficient access") rather than

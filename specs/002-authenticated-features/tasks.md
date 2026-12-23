@@ -1,7 +1,6 @@
 ---
 
-description: "Task list for Authenticated Features (fine-grained PAT — Phase 2)"
----
+## description: "Task list for Authenticated Features (fine-grained PAT — Phase 2)"
 
 # Tasks: Authenticated Features (fine-grained PAT — Phase 2)
 
@@ -54,8 +53,8 @@ Fully static PWA at repository root: `index.html`, `assets/js/**`, `tests/**`,
 
 **Purpose**: Project-level dependency and script cleanup for the static pivot.
 
-- [X] T001 [PIVOT-REMOVE] Remove the `worker:dev` and `worker:deploy` npm scripts and the `wrangler` devDependency (`4.107.1`) from `package.json`; keep `json5` (used by compliance evidence parsing) and the `vitest`/`jsdom`/`ajv`/`axe-core` dev tooling.
-- [X] T002 [P] [REUSE-VERIFY] Confirm `json5` remains a pinned runtime dependency in `package.json` for `renovate.json5`/`devcontainer.json` parsing, and run `npm install` to refresh `package-lock.json` after T001.
+- [x] T001 [PIVOT-REMOVE] Remove the `worker:dev` and `worker:deploy` npm scripts and the `wrangler` devDependency (`4.107.1`) from `package.json`; keep `json5` (used by compliance evidence parsing) and the `vitest`/`jsdom`/`ajv`/`axe-core` dev tooling.
+- [x] T002 [P] [REUSE-VERIFY] Confirm `json5` remains a pinned runtime dependency in `package.json` for `renovate.json5`/`devcontainer.json` parsing, and run `npm install` to refresh `package-lock.json` after T001.
 
 ---
 
@@ -66,12 +65,12 @@ PAT primitives (`config.js`, `session.js`) that every user story imports.
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete.
 
-- [X] T003 [P] [PIVOT-REMOVE] Delete the entire `worker/` directory including `worker/src/index.js` and `worker/wrangler.toml` (the stateless OAuth code-exchange Worker — the only former backend).
-- [X] T004 [P] [PIVOT-REMOVE] Delete `assets/js/auth/github-app.js` (the GitHub App OAuth authorize/callback flow); no module may import it after removal.
-- [X] T005 [P] [PIVOT-REMOVE] Delete `tests/worker-token.test.js` (Worker token-exchange test — the endpoint no longer exists).
-- [X] T006 [PIVOT-REMOVE] Remove the `GITHUB_APP_CLIENT_ID` stamping from `scripts/build.mjs` (drop the `process.env.GITHUB_APP_CLIENT_ID` read and the `__GITHUB_APP_CLIENT_ID__` replace in `assets/js/config.js`); keep the `__BUILD_ID__` service-worker stamping untouched.
-- [X] T007 [NEW-PAT] Rewrite `assets/js/config.js`: remove `TOKEN_ENDPOINT`, `GITHUB_AUTHORIZE_URL`, and `GITHUB_APP_CLIENT_ID` (and the now-unused `TOKEN_TTL_MS`/`TOKEN_EXPIRY_SKEW_MS` code-exchange expiry constants); keep `GITHUB_API_BASE`, `AUTH_GATED_CHECK_IDS`, `RENOVATE_BOT_LOGIN`, and `RENOVATE_NEEDS_ACTION_HOURS`; update the file header comment to describe client-side PAT custody (no client secret, no Worker).
-- [X] T008 [NEW-PAT] Rewrite `assets/js/auth/session.js` as a `localStorage`-backed PAT store (data-model `AuthenticatedSession`): switch storage from `sessionStorage` to `localStorage`; store `{ token, userLogin }` (validated login is informational only); drop `expiresAt`/code-exchange expiry logic; treat a `401` as "re-enter token"; keep `getSession`/`clearSession`/`onSignOut` (sign-out clears token + signals in-memory private-state drop).
+- [x] T003 [P] [PIVOT-REMOVE] Delete the entire `worker/` directory including `worker/src/index.js` and `worker/wrangler.toml` (the stateless OAuth code-exchange Worker — the only former backend).
+- [x] T004 [P] [PIVOT-REMOVE] Delete `assets/js/auth/github-app.js` (the GitHub App OAuth authorize/callback flow); no module may import it after removal.
+- [x] T005 [P] [PIVOT-REMOVE] Delete `tests/worker-token.test.js` (Worker token-exchange test — the endpoint no longer exists).
+- [x] T006 [PIVOT-REMOVE] Remove the `GITHUB_APP_CLIENT_ID` stamping from `scripts/build.mjs` (drop the `process.env.GITHUB_APP_CLIENT_ID` read and the `__GITHUB_APP_CLIENT_ID__` replace in `assets/js/config.js`); keep the `__BUILD_ID__` service-worker stamping untouched.
+- [x] T007 [NEW-PAT] Rewrite `assets/js/config.js`: remove `TOKEN_ENDPOINT`, `GITHUB_AUTHORIZE_URL`, and `GITHUB_APP_CLIENT_ID` (and the now-unused `TOKEN_TTL_MS`/`TOKEN_EXPIRY_SKEW_MS` code-exchange expiry constants); keep `GITHUB_API_BASE`, `AUTH_GATED_CHECK_IDS`, `RENOVATE_BOT_LOGIN`, and `RENOVATE_NEEDS_ACTION_HOURS`; update the file header comment to describe client-side PAT custody (no client secret, no Worker).
+- [x] T008 [NEW-PAT] Rewrite `assets/js/auth/session.js` as a `localStorage`-backed PAT store (data-model `AuthenticatedSession`): switch storage from `sessionStorage` to `localStorage`; store `{ token, userLogin }` (validated login is informational only); drop `expiresAt`/code-exchange expiry logic; treat a `401` as "re-enter token"; keep `getSession`/`clearSession`/`onSignOut` (sign-out clears token + signals in-memory private-state drop).
 
 **Checkpoint**: OAuth/Worker substrate removed; PAT config + token store ready. User stories can now begin.
 
@@ -91,16 +90,16 @@ invalid paste) degrades to public-only with a re-entry prompt. No write calls oc
 
 ### Tests for User Story 1 ⚠️ (write first, ensure they FAIL before implementation)
 
-- [X] T009 [P] [US1] [NEW-PAT] Rewrite `tests/auth-session.test.js` for the `localStorage` PAT store: token round-trips through `localStorage`; `GET /user` `200` accepts the token and captures `login`; `401` clears the token and degrades to public; sign-out clears token + fires `onSignOut`; assert the token is sent ONLY to `api.github.com` with an `Authorization: Bearer` header.
-- [X] T010 [P] [US1] [NEW-PAT] Add `tests/token-entry.test.js` covering the PAT entry UI + validation flow: paste → submit → `GET /user` validation, success stores + shows signed-in state, `401`/`403`/empty input renders non-fatal invalid-token feedback and stays on the public view.
+- [x] T009 [P] [US1] [NEW-PAT] Rewrite `tests/auth-session.test.js` for the `localStorage` PAT store: token round-trips through `localStorage`; `GET /user` `200` accepts the token and captures `login`; `401` clears the token and degrades to public; sign-out clears token + fires `onSignOut`; assert the token is sent ONLY to `api.github.com` with an `Authorization: Bearer` header.
+- [x] T010 [P] [US1] [NEW-PAT] Add `tests/token-entry.test.js` covering the PAT entry UI + validation flow: paste → submit → `GET /user` validation, success stores + shows signed-in state, `401`/`403`/empty input renders non-fatal invalid-token feedback and stays on the public view.
 
 ### Implementation for User Story 1
 
-- [X] T011 [P] [US1] [NEW-PAT] Create `assets/js/ui/token-entry.js`: a small form/modal to paste a fine-grained read-only PAT, submit, and show validation feedback (pending/invalid/success) as testable render helpers/handlers; no inline scripts (CSP-safe).
-- [X] T012 [US1] [NEW-PAT] Adapt `assets/js/ui/auth-controls.js` so the "sign in" control opens the `token-entry` form (T011) instead of an OAuth redirect; keep sign-out and the informational `userLogin`/degraded-state rendering; remove any references to `beginSignIn`/authorize URLs.
-- [X] T013 [US1] [NEW-PAT] Rewrite `assets/js/auth/init.js`: drop the OAuth callback handling (`hasCallbackParams`/`handleCallback`/`beginSignIn` and the `github-app.js` import); on load read the stored PAT and validate via `GET /user`, on submit validate + store, degrade to public on `401`/invalid, drop private state on sign-out; keep loading the signed-in user's private repos, computing compliance client-side, and populating the Renovate command-center (all in-memory).
-- [X] T014 [US1] [REUSE-VERIFY] Verify `assets/js/main.js` + `index.html` auth-aware lifecycle and mount points (`#auth-controls`, compliance, renovate) work with the rewritten `init.js`/`token-entry` — public-first first paint unchanged; authenticated live reads use `assets/js/github/client.js` (reused as-is).
-- [X] T015 [P] [US1] [REUSE-VERIFY] Confirm `tests/readonly-access.test.js` still enforces SC-206 (zero write/state-changing GitHub calls) against the PAT-injected client; adjust only imports if the auth wiring path changed.
+- [x] T011 [P] [US1] [NEW-PAT] Create `assets/js/ui/token-entry.js`: a small form/modal to paste a fine-grained read-only PAT, submit, and show validation feedback (pending/invalid/success) as testable render helpers/handlers; no inline scripts (CSP-safe).
+- [x] T012 [US1] [NEW-PAT] Adapt `assets/js/ui/auth-controls.js` so the "sign in" control opens the `token-entry` form (T011) instead of an OAuth redirect; keep sign-out and the informational `userLogin`/degraded-state rendering; remove any references to `beginSignIn`/authorize URLs.
+- [x] T013 [US1] [NEW-PAT] Rewrite `assets/js/auth/init.js`: drop the OAuth callback handling (`hasCallbackParams`/`handleCallback`/`beginSignIn` and the `github-app.js` import); on load read the stored PAT and validate via `GET /user`, on submit validate + store, degrade to public on `401`/invalid, drop private state on sign-out; keep loading the signed-in user's private repos, computing compliance client-side, and populating the Renovate command-center (all in-memory).
+- [x] T014 [US1] [REUSE-VERIFY] Verify `assets/js/main.js` + `index.html` auth-aware lifecycle and mount points (`#auth-controls`, compliance, renovate) work with the rewritten `init.js`/`token-entry` — public-first first paint unchanged; authenticated live reads use `assets/js/github/client.js` (reused as-is).
+- [x] T015 [P] [US1] [REUSE-VERIFY] Confirm `tests/readonly-access.test.js` still enforces SC-206 (zero write/state-changing GitHub calls) against the PAT-injected client; adjust only imports if the auth wiring path changed.
 
 **Checkpoint**: US1 fully functional — sign-in reveals own private repos; sign-out/`401` returns to public-only. This is the MVP.
 
@@ -120,9 +119,9 @@ badge `Unmanaged` and are unscored; auth-gated checks that can't be evaluated sh
 > The compliance engine, evidence mapper, and badge UI are **already implemented and
 > correct** — these tasks only verify wiring over the new PAT read path.
 
-- [X] T016 [US2] [REUSE-VERIFY] Verify `assets/js/auth/init.js` invokes `buildEvidence` (`assets/js/compliance/evidence.js`) → `evaluateRepository` (`assets/js/compliance/engine.js`) over live authenticated reads for each non-`unmanaged` repo, and that auth-gated checks in `AUTH_GATED_CHECK_IDS` degrade to `unknown` when access is absent (FR-212).
-- [X] T017 [P] [US2] [REUSE-VERIFY] Run `tests/compliance-engine.test.js` and `tests/github-evidence.test.js` (reused) and confirm pass/warn/fail/unknown per check + roll-up precedence still pass; no logic changes expected.
-- [X] T018 [P] [US2] [REUSE-VERIFY] Verify `assets/js/ui/compliance-badge.js` (reused) renders the rolled-up badge + expandable check list at the authenticated mount point.
+- [x] T016 [US2] [REUSE-VERIFY] Verify `assets/js/auth/init.js` invokes `buildEvidence` (`assets/js/compliance/evidence.js`) → `evaluateRepository` (`assets/js/compliance/engine.js`) over live authenticated reads for each non-`unmanaged` repo, and that auth-gated checks in `AUTH_GATED_CHECK_IDS` degrade to `unknown` when access is absent (FR-212).
+- [x] T017 [P] [US2] [REUSE-VERIFY] Run `tests/compliance-engine.test.js` and `tests/github-evidence.test.js` (reused) and confirm pass/warn/fail/unknown per check + roll-up precedence still pass; no logic changes expected.
+- [x] T018 [P] [US2] [REUSE-VERIFY] Verify `assets/js/ui/compliance-badge.js` (reused) renders the rolled-up badge + expandable check list at the authenticated mount point.
 
 **Checkpoint**: US1 + US2 both work independently.
 
@@ -142,8 +141,8 @@ shown; non-Renovate PRs excluded; empty state when none.
 > The classifier and command-center UI are **already implemented and correct** —
 > these tasks only verify wiring.
 
-- [X] T019 [US3] [REUSE-VERIFY] Verify `assets/js/auth/init.js` aggregates open PRs authored by `RENOVATE_BOT_LOGIN`, classifies them via `assets/js/renovate/classify.js` (reused), and renders `assets/js/ui/renovate-center.js` (reused) with needs-action/auto-merge filters and per-repo counts.
-- [X] T020 [P] [US3] [REUSE-VERIFY] Run `tests/renovate-classify.test.js` (reused) and confirm `needsAction`/`isAutomerge`/`ageDays` and the `hoursOpen > 168` 7-day boundary still pass.
+- [x] T019 [US3] [REUSE-VERIFY] Verify `assets/js/auth/init.js` aggregates open PRs authored by `RENOVATE_BOT_LOGIN`, classifies them via `assets/js/renovate/classify.js` (reused), and renders `assets/js/ui/renovate-center.js` (reused) with needs-action/auto-merge filters and per-repo counts.
+- [x] T020 [P] [US3] [REUSE-VERIFY] Run `tests/renovate-classify.test.js` (reused) and confirm `needsAction`/`isAutomerge`/`ageDays` and the `hoursOpen > 168` 7-day boundary still pass.
 
 **Checkpoint**: All three user stories independently functional.
 
@@ -154,12 +153,12 @@ shown; non-Renovate PRs excluded; empty state when none.
 **Purpose**: Security hardening (CSP), CI cleanup, docs, and accessibility for the
 new PAT UI.
 
-- [X] T021 [P] [NEW-PAT] Add a strict Content-Security-Policy `<meta http-equiv="Content-Security-Policy">` to `index.html`: `default-src 'self'`; `connect-src 'self' https://api.github.com`; `img-src 'self' https://avatars.githubusercontent.com data:` (avatars); `script-src 'self'`; `style-src 'self'`; `object-src 'none'`; `base-uri 'none'`; `frame-ancestors 'none'` — no third-party origins (contracts/pat-auth.md security requirements).
-- [X] T022 [P] [PIVOT-REMOVE] Remove the `worker` (Deploy token-exchange Worker) job from `.github/workflows/ci-cd.yml`, including the `wrangler deploy`/`wrangler secret put` steps and the `ALLOWED_ORIGIN`/`APP_CLIENT_ID`/`APP_CLIENT_SECRET` usage; leave the `lint`, `pages` (Cloudflare Pages), and `release-please` jobs unchanged (no auth deploy secrets remain).
-- [X] T023 [P] [NEW-PAT] Update `README.md`: document creating a fine-grained read-only PAT (exact permissions — Metadata, Contents, Pull requests, Administration, Dependabot alerts, Secret scanning alerts, all Read-only), that the token is stored in `localStorage`, how to revoke it on GitHub, and that there are NO auth deploy secrets (fully static).
-- [X] T024 [P] [NEW-PAT] Add an accessibility (axe-core) pass for the token-entry UI to `tests/a11y.test.js` (labelled input, focus management, non-fatal error messaging) per Constitution Principle V.
-- [X] T025 [REUSE-VERIFY] Run `specs/002-authenticated-features/quickstart.md` end-to-end (US1 → US2 → US3 + resilience/degraded-state scenarios) and confirm all acceptance criteria.
-- [X] T026 [REUSE-VERIFY] Verify the privacy invariant: after signing in and exercising all features, `data/snapshot.json` remains public-only — no private repository data is ever persisted (FR-210, FR-202, SC-201).
+- [x] T021 [P] [NEW-PAT] Add a strict Content-Security-Policy `<meta http-equiv="Content-Security-Policy">` to `index.html`: `default-src 'self'`; `connect-src 'self' https://api.github.com`; `img-src 'self' https://avatars.githubusercontent.com data:` (avatars); `script-src 'self'`; `style-src 'self'`; `object-src 'none'`; `base-uri 'none'`; `frame-ancestors 'none'` — no third-party origins (contracts/pat-auth.md security requirements).
+- [x] T022 [P] [PIVOT-REMOVE] Remove the `worker` (Deploy token-exchange Worker) job from `.github/workflows/ci-cd.yml`, including the `wrangler deploy`/`wrangler secret put` steps and the `ALLOWED_ORIGIN`/`APP_CLIENT_ID`/`APP_CLIENT_SECRET` usage; leave the `lint`, `pages` (Cloudflare Pages), and `release-please` jobs unchanged (no auth deploy secrets remain).
+- [x] T023 [P] [NEW-PAT] Update `README.md`: document creating a fine-grained read-only PAT (exact permissions — Metadata, Contents, Pull requests, Administration, Dependabot alerts, Secret scanning alerts, all Read-only), that the token is stored in `localStorage`, how to revoke it on GitHub, and that there are NO auth deploy secrets (fully static).
+- [x] T024 [P] [NEW-PAT] Add an accessibility (axe-core) pass for the token-entry UI to `tests/a11y.test.js` (labelled input, focus management, non-fatal error messaging) per Constitution Principle V.
+- [x] T025 [REUSE-VERIFY] Run `specs/002-authenticated-features/quickstart.md` end-to-end (US1 → US2 → US3 + resilience/degraded-state scenarios) and confirm all acceptance criteria.
+- [x] T026 [REUSE-VERIFY] Verify the privacy invariant: after signing in and exercising all features, `data/snapshot.json` remains public-only — no private repository data is ever persisted (FR-210, FR-202, SC-201).
 
 ---
 
