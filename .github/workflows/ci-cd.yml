@@ -37,7 +37,7 @@ jobs:
       # renovate: datasource=node-version depName=node
       node-version: "24"
       # renovate: datasource=npm depName=wrangler
-      wrangler-version: "4.173.1"
+      wrangler-version: "4.177.0"
       install-command: "npm ci"
       test-command: "npm test"
       # Runs build-command in a read-only job with GITHUB_TOKEN so the snapshot
