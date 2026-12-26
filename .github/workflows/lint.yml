@@ -23,7 +23,7 @@ jobs:
       security-events: write
     with:
       # renovate: datasource=github-releases depName=jdx/mise
-      mise-version: "2026.12.3"
+      mise-version: "2026.12.6"
       lint-fail-on-error: true
       lint-zizmor-blocking: true
       # Only secret-scan.yml uploads gitleaks/history on pushes to main.
